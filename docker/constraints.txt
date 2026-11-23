@@ -1,0 +1,15 @@
+# Depodaki .joblib modelleri bu sürümlerle eğitildi/pickle'landı.
+# İmajda aynı sürümler kurulmazsa modeller yüklenmeyebilir; modelleri yeniden eğitince burayı güncelleyin.
+numpy==2.3.2
+pandas==2.3.3
+scipy==1.16.3
+scikit-learn==1.8.0
+lightgbm==4.6.0
+xgboost==3.2.0
+catboost==1.2.10
+shap==0.53.0
+joblib==1.5.3
+pyarrow==24.0.0
+sentence-transformers==5.7.0
+transformers==5.23.0
+torch==2.8.0

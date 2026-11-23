@@ -1,0 +1,51 @@
+{
+  "name": "data_2025",
+  "target": "churn",
+  "positive_label": 1,
+  "id_column": "customer_id",
+  "date_columns": ["cdate"],
+  "drop_columns": ["clv_emoji", "district"],
+  "leakage_columns": [],
+  "ordinal_recode": [],
+  "categorical": [],
+  "binary_text": {"call_center_interaction": "Yes"},
+  "text_shorten": {"package": " – ", "next_best_offer": " – ", "clv_segment": " ("},
+  "ordered_values": {
+    "package": ["Basic 5GB", "Social 8GB", "Standard 10GB", "Youth 15GB", "Family 20GB", "Premium 50GB", "Unlimited Data", "Business 100GB"],
+    "next_best_offer": ["Basic 5GB", "Social 8GB", "Standard 10GB", "Youth 15GB", "Family 20GB", "Premium 50GB", "Unlimited Data", "Business 100GB"],
+    "clv_segment": ["Costly Customer", "Basic", "Silver", "Gold", "Platinum", "VIP"]
+  },
+  "roles": {
+    "monetary": "monetary",
+    "frequency": "frequency",
+    "recency": "recency",
+    "tenure": "T",
+    "signup_date": "cdate",
+    "data_usage": "average_monthly_data_usage_gb",
+    "satisfaction": "last_month_average_satisfaction_score_for_customer_service_calls",
+    "complaints": "complain_count",
+    "cs_calls": "last_month_number_of_calls_to_customer_service",
+    "call_center_interaction": "call_center_interaction",
+    "package": "package",
+    "next_best_offer": "next_best_offer",
+    "age": "age",
+    "occupation": "occupation",
+    "region": "province",
+    "customer_type": "customer_type",
+    "segment": "clv_segment",
+    "clv_score": "clv_score",
+    "contract": "contract_type",
+    "add_on": "add_on",
+    "roaming": "last_12_month_total_roaming_usage",
+    "quota_exceeded": "last_month_internet_exceeding",
+    "device_health": "customer_device_health"
+  },
+  "derived_columns": ["expected_purchases", "probability_alive", "clv_score", "original_clv_score", "clv_segment"],
+  "label_maps": {"customer_type": {"0": "Personal", "1": "Business"}},
+  "auto_detect": true,
+  "notes": {
+    "clv_emoji": "clv_segment ile birebir aynı bilgi",
+    "district": "province ile iç içe (her ilde 4 ilçe)",
+    "prob_0/prob_1": "şemada yazılmadı; otomatik sızıntı tespiti bulmalı (test)"
+  }
+}

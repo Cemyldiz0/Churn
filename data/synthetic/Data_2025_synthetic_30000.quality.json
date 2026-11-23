@@ -1,0 +1,106 @@
+{
+  "source": "data\\raw\\Data_2025.xlsx",
+  "plan": {
+    "id_like": [
+      "customer_id"
+    ],
+    "derived": {
+      "package": "province",
+      "province": "district",
+      "clv_segment": "clv_score",
+      "clv_emoji": "clv_segment",
+      "prob_1": "prob_0"
+    },
+    "roots": [
+      "churn",
+      "customer_type",
+      "ind_customer_type",
+      "district",
+      "occupation",
+      "age",
+      "internet_speed_rate",
+      "product_family",
+      "contract_type",
+      "commitment_duration",
+      "last_month_internet_exceeding",
+      "last_12_month_total_roaming_usage",
+      "add_on",
+      "last_month_number_of_calls_to_customer_service",
+      "last_month_average_satisfaction_score_for_customer_service_calls",
+      "call_center_interaction",
+      "complain_count",
+      "customer_device_health",
+      "device_type",
+      "average_monthly_data_usage_gb",
+      "peak_usage_hour",
+      "most_used_service",
+      "next_best_offer",
+      "cdate",
+      "monetary",
+      "frequency",
+      "recency",
+      "T",
+      "expected_purchases",
+      "probability_alive",
+      "clv_score",
+      "original_clv_score",
+      "prob_0"
+    ],
+    "constraints": [
+      [
+        "recency",
+        "T"
+      ],
+      [
+        "clv_score",
+        "original_clv_score"
+      ]
+    ],
+    "elapsed": [
+      [
+        "T",
+        "cdate",
+        739493.0
+      ]
+    ],
+    "dates": [
+      "cdate"
+    ]
+  },
+  "rows_real": 10000,
+  "rows_synthetic": 30000,
+  "ks_mean": 0.008806896551724137,
+  "ks_max": [
+    "average_monthly_data_usage_gb",
+    0.05376666666666667
+  ],
+  "tv_mean": 0.00436666666666666,
+  "corr_mean_abs_diff": 0.008171268303166102,
+  "corr_max_abs_diff": 0.053787099761903545,
+  "derived_consistent": {
+    "package": true,
+    "province": true,
+    "clv_segment": true,
+    "clv_emoji": true,
+    "prob_1": true
+  },
+  "constraints_hold": {
+    "recency<=T": true,
+    "clv_score<=original_clv_score": true,
+    "T>=days_since_cdate": true
+  },
+  "exact_copies_of_real_rows": 0,
+  "discriminator_auc": 0.603837705,
+  "target_rate": {
+    "real": 0.5396,
+    "synthetic": 0.5354666666666666
+  },
+  "utility": {
+    "train_real_test_real_auc": 0.9983808951667356,
+    "train_synth_test_real_auc": 0.9977710893687505,
+    "excluded_leakage": [
+      "prob_0",
+      "prob_1"
+    ]
+  }
+}

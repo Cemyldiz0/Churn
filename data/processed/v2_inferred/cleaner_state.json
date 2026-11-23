@@ -1,0 +1,135 @@
+{
+  "schema": {
+    "name": "Data_2025",
+    "target": "churn",
+    "positive_label": 1,
+    "id_column": "customer_id",
+    "date_columns": [
+      "cdate"
+    ],
+    "drop_columns": [],
+    "leakage_columns": [],
+    "ordinal_recode": [],
+    "categorical": [
+      "province",
+      "district",
+      "occupation",
+      "package",
+      "next_best_offer",
+      "clv_segment",
+      "clv_emoji"
+    ],
+    "binary_text": {
+      "call_center_interaction": "Yes"
+    },
+    "text_shorten": {},
+    "ordered_values": {},
+    "roles": {
+      "monetary": "monetary",
+      "frequency": "frequency",
+      "recency": "recency",
+      "tenure": "T",
+      "signup_date": "cdate",
+      "data_usage": "average_monthly_data_usage_gb",
+      "satisfaction": "last_month_average_satisfaction_score_for_customer_service_calls",
+      "complaints": "complain_count",
+      "cs_calls": "last_month_number_of_calls_to_customer_service",
+      "call_center_interaction": "call_center_interaction",
+      "package": "package",
+      "next_best_offer": "next_best_offer",
+      "age": "age",
+      "occupation": "occupation",
+      "region": "province",
+      "customer_type": "customer_type",
+      "segment": "clv_segment",
+      "clv_score": "clv_score",
+      "contract": "contract_type",
+      "add_on": "add_on",
+      "roaming": "last_12_month_total_roaming_usage",
+      "quota_exceeded": "last_month_internet_exceeding",
+      "device_health": "customer_device_health"
+    },
+    "label_maps": {},
+    "auto_detect": true,
+    "notes": {}
+  },
+  "report": {
+    "rows_in": 10000,
+    "rows_out": 10000,
+    "dropped_columns": {
+      "prob_1": "auto: leakage (0.991)",
+      "customer_id": "id not usable as key"
+    },
+    "leakage_detected": {
+      "prob_1": 0.991
+    },
+    "ordinal_maps": {
+      "commitment_duration": [
+        -0.9072783589363098,
+        1.102197527885437
+      ],
+      "complain_count": [
+        -2.675988912582397,
+        -2.527579069137573,
+        -2.37916898727417,
+        -2.230758905410767,
+        -2.082349061965942,
+        -1.933938980102539,
+        -1.785528898239136,
+        -1.637118935585022,
+        -1.488708853721619,
+        -1.340298891067505,
+        -1.191888928413391,
+        -1.043478846549988
+      ],
+      "last_12_month_total_roaming_usage": [
+        -1.634488463401794,
+        -1.461460828781128,
+        -1.288433194160461,
+        -1.115405559539795,
+        -0.9423778653144836,
+        -0.7693501710891724,
+        -0.5963225364685059,
+        -0.423294872045517,
+        -0.2502672076225281,
+        -0.07723955065011978,
+        0.09578811377286911,
+        0.2688157856464386,
+        0.4418434500694275,
+        0.614871084690094,
+        0.7878987789154053,
+        0.9609264135360718,
+        1.133954048156738,
+        1.306981801986694,
+        1.480009436607361,
+        1.653037071228027,
+        1.826064705848694
+      ],
+      "last_month_average_satisfaction_score_for_customer_service_calls": [
+        -1.00066351890564,
+        -0.5002066493034363,
+        0.0002502284478396177,
+        0.5007070899009705,
+        1.001163959503174
+      ],
+      "last_month_number_of_calls_to_customer_service": [
+        -1.107736229896545,
+        -0.6681408882141113,
+        -0.228545606136322,
+        0.2110497057437897,
+        0.6506450176239014,
+        1.090240359306335
+      ]
+    },
+    "id_check": {
+      "column": "customer_id",
+      "n_unique": 6338,
+      "unique_ratio": 0.6338,
+      "keep": false,
+      "duplicate_consistency": 0.153
+    },
+    "warnings": [
+      "customer_id tekil değil (6338/10000); mükerrer satırların statik alan tutarlılığı 15% -> ID atıldı"
+    ]
+  }
+}

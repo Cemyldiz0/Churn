@@ -1,0 +1,34 @@
+# Gizli
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Deney takibi ve çalışma zamanı dosyaları
+ml/mlflow.db
+ml/mlartifacts/
+backend/app/data/jobs/
+backend/app/data/settings.json
+
+# Kök dizindeki ham veri kopyası (asıl kopya data/raw/ altında)
+/Data_2025.xlsx.xlsx
+
+# Eğitilmiş modeller ve işlenmiş veri REPO'DA TUTULUR:
+# docker compose up --build klondan doğrudan çalışsın diye (behavioral.joblib ~29 MB).
+
+# CatBoost eğitim logları
+catboost_info/
+
+# Yüklenen veri setleri ve onlara ait modeller (çalışma zamanı verisi)
+data/datasets/
+# Büyük üretilmiş/indirilmiş veri
+data/synthetic/*.xlsx
+
+# Çalışma zamanı verisi (ayarlar, skorlanmış dosyalar); Docker'da volume olarak tutulur
+artifacts/runtime/

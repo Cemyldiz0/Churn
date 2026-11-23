@@ -1,0 +1,20 @@
+{
+  "_doc": "Data_2025 için elle verilmiş kolon kararları (kaynak: ml/src/config.py). Otomatik manifest bununla karşılaştırılır.",
+  "roles": {
+    "churn": "target", "customer_id": "id", "prob_0": "leakage", "prob_1": "leakage",
+    "clv_emoji": "ignore", "district": "ignore", "cdate": "date",
+    "customer_type": "binary", "ind_customer_type": "binary", "product_family": "binary", "contract_type": "binary",
+    "last_month_internet_exceeding": "binary", "customer_device_health": "binary", "call_center_interaction": "binary",
+    "commitment_duration": "ordinal", "last_12_month_total_roaming_usage": "ordinal",
+    "last_month_number_of_calls_to_customer_service": "ordinal",
+    "last_month_average_satisfaction_score_for_customer_service_calls": "ordinal", "complain_count": "ordinal",
+    "province": "categorical", "occupation": "categorical", "package": "categorical", "next_best_offer": "categorical",
+    "clv_segment": "categorical", "device_type": "categorical", "peak_usage_hour": "categorical",
+    "most_used_service": "categorical", "internet_speed_rate": "categorical",
+    "age": "numeric", "add_on": "numeric", "average_monthly_data_usage_gb": "numeric", "monetary": "numeric",
+    "frequency": "numeric", "recency": "numeric", "T": "numeric", "expected_purchases": "numeric",
+    "probability_alive": "numeric", "clv_score": "numeric", "original_clv_score": "numeric"
+  },
+  "must_match": ["prob_0", "prob_1", "customer_id", "clv_emoji", "churn"],
+  "derived": ["expected_purchases", "probability_alive", "clv_score", "original_clv_score", "clv_segment"]
+}

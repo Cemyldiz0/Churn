@@ -1,0 +1,1050 @@
+{
+  "key": "production",
+  "label": "Production (Random Forest)",
+  "experiment": "core",
+  "algorithm": "RandomForest",
+  "dataset": "data_2025",
+  "n_explained": 300,
+  "base_value": 0.5553703317033776,
+  "global_importance": [
+    {
+      "feature": "monetary",
+      "display": "Spending",
+      "mean_abs_shap": 0.30442904170421237,
+      "mean_shap": 0.013318829008291079,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "data_usage_pos",
+      "display": "Above-average data usage",
+      "mean_abs_shap": 0.03383715149252246,
+      "mean_shap": -0.003769205757059059,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "average_monthly_data_usage_gb",
+      "display": "Monthly data usage",
+      "mean_abs_shap": 0.03145622519177483,
+      "mean_shap": -0.0027303561236237998,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "purchase_rate",
+      "display": "Purchase rate",
+      "mean_abs_shap": 0.006403783531870206,
+      "mean_shap": -0.00040018716975832413,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "usage_vs_package",
+      "display": "Usage vs package size",
+      "mean_abs_shap": 0.005794792926043291,
+      "mean_shap": 0.0014333510891961442,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "recency",
+      "display": "Recency (days)",
+      "mean_abs_shap": 0.005235661657858314,
+      "mean_shap": 0.00031957210915592937,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "is_one_time",
+      "display": "One-time customer",
+      "mean_abs_shap": 0.0044901674046807965,
+      "mean_shap": -0.00032601473288242674,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "frequency",
+      "display": "Purchase frequency",
+      "mean_abs_shap": 0.004449786402007465,
+      "mean_shap": -0.00036805030552515295,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "heavy_user",
+      "display": "Heavy data user",
+      "mean_abs_shap": 0.004120791584876974,
+      "mean_shap": 0.0005627210932603008,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "friction_score",
+      "display": "Service friction score",
+      "mean_abs_shap": 0.003311127827660061,
+      "mean_shap": 7.61639119375823e-05,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "last_month_internet_exceeding",
+      "display": "Quota exceeded",
+      "mean_abs_shap": 0.0031513387246982607,
+      "mean_shap": 0.0008382207685803926,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "most_used_service",
+      "display": "Most used service",
+      "mean_abs_shap": 0.0028510198882325784,
+      "mean_shap": -0.00037603156805744996,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "days_since_last",
+      "display": "Days since last purchase",
+      "mean_abs_shap": 0.002692121979847848,
+      "mean_shap": 0.0008884379779391205,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "customer_type",
+      "display": "Customer type",
+      "mean_abs_shap": 0.002549601418119371,
+      "mean_shap": 0.0009576466918415368,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "province",
+      "display": "Region",
+      "mean_abs_shap": 0.0023960877072726552,
+      "mean_shap": -0.00012395067643628462,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "package",
+      "display": "Package",
+      "mean_abs_shap": 0.0023423280981313297,
+      "mean_shap": -4.734181694014089e-05,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "occ_x_type",
+      "display": "Occupation × type",
+      "mean_abs_shap": 0.002295811653420258,
+      "mean_shap": 0.0009077494470492497,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "internet_speed_rate",
+      "display": "Internet speed rate",
+      "mean_abs_shap": 0.002133099281163214,
+      "mean_shap": 7.797228178978868e-05,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "peak_usage_hour",
+      "display": "Peak usage hour",
+      "mean_abs_shap": 0.002125620847625319,
+      "mean_shap": 0.0003693697224613149,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "T",
+      "display": "Customer age (days)",
+      "mean_abs_shap": 0.0021099644269398587,
+      "mean_shap": 0.0007461138346064837,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "last_12_month_total_roaming_usage",
+      "display": "Roaming usage",
+      "mean_abs_shap": 0.002054640285261272,
+      "mean_shap": 0.00019591981363604677,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "product_family",
+      "display": "Product family",
+      "mean_abs_shap": 0.001977241276267679,
+      "mean_shap": 0.0007837950269655133,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "last_month_average_satisfaction_score_for_customer_service_calls",
+      "display": "Satisfaction score",
+      "mean_abs_shap": 0.0019533302837296553,
+      "mean_shap": 0.00033183532371629704,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "last_month_number_of_calls_to_customer_service",
+      "display": "Call-center calls",
+      "mean_abs_shap": 0.0019512696594502315,
+      "mean_shap": 7.594505491075168e-05,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "complain_count",
+      "display": "Complaint level",
+      "mean_abs_shap": 0.0018498133064963446,
+      "mean_shap": 0.0005415391656126119,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "age",
+      "display": "Age",
+      "mean_abs_shap": 0.0018323761303228256,
+      "mean_shap": 0.0006077272324350316,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "device_type",
+      "display": "Device type",
+      "mean_abs_shap": 0.0018035665715022933,
+      "mean_shap": 0.0006142972163201479,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "signup_month",
+      "display": "Signup month",
+      "mean_abs_shap": 0.001643171830619825,
+      "mean_shap": 0.0002074558481105654,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "pkg_tier",
+      "display": "Package tier",
+      "mean_abs_shap": 0.0015725005185407532,
+      "mean_shap": -9.07303283935353e-05,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "age_group",
+      "display": "Age group",
+      "mean_abs_shap": 0.001567770053478519,
+      "mean_shap": 0.0004426013154472854,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "customer_device_health",
+      "display": "Device health",
+      "mean_abs_shap": 0.0013256678701027878,
+      "mean_shap": 0.00030841431055453155,
+      "direction": "decreases_churn"
+    },
+    {
+      "feature": "occupation",
+      "display": "Occupation",
+      "mean_abs_shap": 0.0013155182728508063,
+      "mean_shap": 0.00043874871016747087,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "add_on",
+      "display": "Add-on count",
+      "mean_abs_shap": 0.0012209970039390014,
+      "mean_shap": 0.00040071304819693263,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "contract_type",
+      "display": "Contract type",
+      "mean_abs_shap": 0.0012191385251276437,
+      "mean_shap": 0.00016099000457613254,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "low_satisfaction",
+      "display": "Low satisfaction",
+      "mean_abs_shap": 0.0010782263039063372,
+      "mean_shap": 0.0002118655626467253,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "commitment_duration",
+      "display": "Commitment duration",
+      "mean_abs_shap": 0.0009478423349020093,
+      "mean_shap": 6.408368925126758e-05,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "call_center_interaction",
+      "display": "Call-center interaction",
+      "mean_abs_shap": 0.000924518937361964,
+      "mean_shap": 0.00017242418459887797,
+      "direction": "increases_churn"
+    },
+    {
+      "feature": "ind_customer_type",
+      "display": "Ind customer type",
+      "mean_abs_shap": 0.0006289207169538586,
+      "mean_shap": 9.474690276523724e-05,
+      "direction": "decreases_churn"
+    }
+  ],
+  "segment_importance": {
+    "clv_segment": {
+      "Basic": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.2999279384953244,
+          "mean_shap": 0.2999279384953244
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.022712860945200957,
+          "mean_shap": 0.008365909292772443
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.020349331227279818,
+          "mean_shap": 0.006730291496508162
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.006644405389469407,
+          "mean_shap": -0.003438753403505128
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.0049558212442687415,
+          "mean_shap": 0.00024891424061710603
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.0046277450311644165,
+          "mean_shap": 0.0020967330653382265
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.004471249796328549,
+          "mean_shap": -0.0009924739355980186
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.004339384211091685,
+          "mean_shap": -0.0013807715899193732
+        }
+      ],
+      "Costly Customer": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.30011343100129245,
+          "mean_shap": -0.01107546361180911
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.05161558920425483,
+          "mean_shap": -0.006259187595100655
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.04742817558458979,
+          "mean_shap": -0.005850488416086332
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.00677779070774827,
+          "mean_shap": 0.0015739052937806305
+        },
+        {
+          "feature": "heavy_user",
+          "display": "Heavy data user",
+          "mean_abs_shap": 0.005630493776826124,
+          "mean_shap": 0.0017557371214671866
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.005289683409863868,
+          "mean_shap": 0.00462067159545513
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.0048653610529522905,
+          "mean_shap": 0.0035444082124781095
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.004485306016012062,
+          "mean_shap": 0.002100749863569774
+        }
+      ],
+      "Gold": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.32347811562294915,
+          "mean_shap": -0.29667561521840635
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.025162958126710135,
+          "mean_shap": -0.01674930152037984
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.023557119568931334,
+          "mean_shap": -0.013065225403163063
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.007968397399778598,
+          "mean_shap": -0.004253550320962358
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.0066836598107055,
+          "mean_shap": -0.004721076888830324
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.005348693514817235,
+          "mean_shap": -0.002611044008102154
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.004857209097476128,
+          "mean_shap": -0.0003720044666881402
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.004377177764857771,
+          "mean_shap": -0.002280405684176278
+        }
+      ],
+      "Platinum": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.3857774070033031,
+          "mean_shap": -0.37521788041696047
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.028744083096836504,
+          "mean_shap": -0.02307558701823851
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.02487689329112277,
+          "mean_shap": -0.018709446060539675
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.00577577567857224,
+          "mean_shap": -0.0009077182671414198
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.004772590395646362,
+          "mean_shap": 4.490101248622131e-05
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.004741914493929183,
+          "mean_shap": -0.0006838149078571008
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.004561759054993422,
+          "mean_shap": -0.000501793090618678
+        },
+        {
+          "feature": "heavy_user",
+          "display": "Heavy data user",
+          "mean_abs_shap": 0.003688954377191751,
+          "mean_shap": -0.0017121650063253806
+        }
+      ],
+      "Silver": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.2690733224468477,
+          "mean_shap": 0.10626934310433091
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.019765031462547666,
+          "mean_shap": 0.006096337324096236
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.018747891946785,
+          "mean_shap": 0.00363191419137566
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.007472554408932698,
+          "mean_shap": -0.004063097558825071
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.006417513430877012,
+          "mean_shap": 0.0023751177134230064
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.005432929885788227,
+          "mean_shap": -0.002135965098932533
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.005282458533749837,
+          "mean_shap": -0.002269992470557426
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.004764657139510082,
+          "mean_shap": -0.0014116677791706131
+        }
+      ],
+      "VIP": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.38073066153566376,
+          "mean_shap": -0.38073066153566376
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.029894415537553648,
+          "mean_shap": -0.008147457892160712
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.02463157064013634,
+          "mean_shap": -0.009029994882292086
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.00892988257359747,
+          "mean_shap": -0.005320608853644664
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.008664345722319451,
+          "mean_shap": -0.006831371866365776
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.007680977671126729,
+          "mean_shap": -0.00012037131796242828
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.006264926156363773,
+          "mean_shap": -0.002543484627488347
+        },
+        {
+          "feature": "signup_month",
+          "display": "Signup month",
+          "mean_abs_shap": 0.005024028235350341,
+          "mean_shap": 0.002668753525425565
+        }
+      ]
+    },
+    "age_group": {
+      "26-35": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.31185212606837226,
+          "mean_shap": -0.004563991614584909
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.03262865271083016,
+          "mean_shap": -0.004330937916412684
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.02915450658130343,
+          "mean_shap": -0.0011548745306146095
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.006353312478238403,
+          "mean_shap": -0.0012909223209533252
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.005362524457724467,
+          "mean_shap": 0.000453436282663158
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.005316316219641088,
+          "mean_shap": 0.00019486103625370135
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.004110250680305544,
+          "mean_shap": -0.0007308987184561373
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.003993123461183376,
+          "mean_shap": -0.0008503386159632192
+        }
+      ],
+      "36-45": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.302689218726205,
+          "mean_shap": 0.034743365571198684
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.03212110077255689,
+          "mean_shap": -0.004860690767171486
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.029820534096000495,
+          "mean_shap": -0.0017651089161843138
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.006985223402943837,
+          "mean_shap": 0.0005041682394684476
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.005666465527348678,
+          "mean_shap": 0.0021526730306609455
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.005468917291118409,
+          "mean_shap": -0.0007849617828590202
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.005099097443665556,
+          "mean_shap": -0.0002342123012538284
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.005001671006743364,
+          "mean_shap": 6.182752383902876e-05
+        }
+      ],
+      "46-55": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.30405308925547064,
+          "mean_shap": 0.01104478839878567
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.032749074574900214,
+          "mean_shap": -0.0060474042199478405
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.030932205115168768,
+          "mean_shap": -0.007094341859824068
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.006350294771364635,
+          "mean_shap": -0.0012441671985769667
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.006348590805039214,
+          "mean_shap": 0.0012819936339287558
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.005202169169726673,
+          "mean_shap": -0.00017933147519057962
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.0049185499054235065,
+          "mean_shap": -0.0006396051867242562
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.0045878047863454514,
+          "mean_shap": -0.00036040059466988043
+        }
+      ],
+      "56+": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.3006629493857925,
+          "mean_shap": 0.036951063163827194
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.039210727773047994,
+          "mean_shap": 0.0039579668872786605
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.03896016108417556,
+          "mean_shap": 0.00294670461030289
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.006232253685445264,
+          "mean_shap": 0.0017740171253526826
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.006156017813148166,
+          "mean_shap": 0.0008443762037012813
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.004849317735183265,
+          "mean_shap": 0.002736462084192067
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.004303361794959557,
+          "mean_shap": 0.0011983704207205955
+        },
+        {
+          "feature": "heavy_user",
+          "display": "Heavy data user",
+          "mean_abs_shap": 0.004003866237349598,
+          "mean_shap": 0.001014283557322614
+        }
+      ],
+      "<=25": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.29520978307405604,
+          "mean_shap": -0.0018494536676685858
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.03639107622104438,
+          "mean_shap": -0.0036730674392030393
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.03313048521393345,
+          "mean_shap": -0.0048200750928241946
+        },
+        {
+          "feature": "heavy_user",
+          "display": "Heavy data user",
+          "mean_abs_shap": 0.006421177793872848,
+          "mean_shap": 0.00145393381298499
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.005868926599489961,
+          "mean_shap": 0.0004992613459055623
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.0055656063980635455,
+          "mean_shap": 0.002940269355305559
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.004995180278866755,
+          "mean_shap": 0.0005408638981693076
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.004549569683578385,
+          "mean_shap": -0.0007266183919151732
+        }
+      ]
+    },
+    "customer_type_label": {
+      "Business": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.30576057134661216,
+          "mean_shap": 0.04897263290177874
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.03357580744945276,
+          "mean_shap": 0.0031210804076038405
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.03009527303199591,
+          "mean_shap": 0.003015682357965798
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.0068296214798681835,
+          "mean_shap": -0.0005753113818523226
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.0056913115573167476,
+          "mean_shap": 0.0003222932759735632
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.005482137997325519,
+          "mean_shap": 0.0017239847981274647
+        },
+        {
+          "feature": "is_one_time",
+          "display": "One-time customer",
+          "mean_abs_shap": 0.00483958070004691,
+          "mean_shap": -0.00023184149921828676
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.004668306941614007,
+          "mean_shap": -0.000806061806957382
+        }
+      ],
+      "Personal": [
+        {
+          "feature": "monetary",
+          "display": "Spending",
+          "mean_abs_shap": 0.30321624718916035,
+          "mean_shap": -0.019155654792783666
+        },
+        {
+          "feature": "data_usage_pos",
+          "display": "Above-average data usage",
+          "mean_abs_shap": 0.03407519097124202,
+          "mean_shap": -0.010045071499395333
+        },
+        {
+          "feature": "average_monthly_data_usage_gb",
+          "display": "Monthly data usage",
+          "mean_abs_shap": 0.03269581856023588,
+          "mean_shap": -0.007964009008128974
+        },
+        {
+          "feature": "usage_vs_package",
+          "display": "Usage vs package size",
+          "mean_abs_shap": 0.006079567797423172,
+          "mean_shap": 0.0011686337619529667
+        },
+        {
+          "feature": "purchase_rate",
+          "display": "Purchase rate",
+          "mean_abs_shap": 0.00601591839452173,
+          "mean_shap": -0.00024067912944340867
+        },
+        {
+          "feature": "recency",
+          "display": "Recency (days)",
+          "mean_abs_shap": 0.004820642959625474,
+          "mean_shap": 0.00031709359415642855
+        },
+        {
+          "feature": "heavy_user",
+          "display": "Heavy data user",
+          "mean_abs_shap": 0.004525897761856774,
+          "mean_shap": 0.0005041380207432767
+        },
+        {
+          "feature": "frequency",
+          "display": "Purchase frequency",
+          "mean_abs_shap": 0.004250751770391316,
+          "mean_shap": 3.090284546088993e-05
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "feature_a": "average_monthly_data_usage_gb",
+      "feature_b": "monetary",
+      "display": "Monthly data usage × Spending",
+      "mean_abs_interaction": 0.3012838545503231,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "last_month_internet_exceeding",
+      "feature_b": "monetary",
+      "display": "Quota exceeded × Spending",
+      "mean_abs_interaction": 0.14997633294118692,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "monetary",
+      "feature_b": "product_family",
+      "display": "Spending × Product family",
+      "mean_abs_interaction": 0.11892214726485324,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "monetary",
+      "feature_b": "usage_vs_package",
+      "display": "Spending × Usage vs package size",
+      "mean_abs_interaction": 0.09780949066499516,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "average_monthly_data_usage_gb",
+      "feature_b": "usage_vs_package",
+      "display": "Monthly data usage × Usage vs package size",
+      "mean_abs_interaction": 0.0821569523789412,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "friction_score",
+      "feature_b": "monetary",
+      "display": "Service friction score × Spending",
+      "mean_abs_interaction": 0.07200527261708348,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "monetary",
+      "feature_b": "most_used_service",
+      "display": "Spending × Most used service",
+      "mean_abs_interaction": 0.05859592469022827,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "monetary",
+      "feature_b": "pkg_tier",
+      "display": "Spending × Package tier",
+      "mean_abs_interaction": 0.05752300729462533,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "friction_score",
+      "feature_b": "product_family",
+      "display": "Service friction score × Product family",
+      "mean_abs_interaction": 0.04961722541968114,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    },
+    {
+      "feature_a": "days_since_last",
+      "feature_b": "monetary",
+      "display": "Days since last purchase × Spending",
+      "mean_abs_interaction": 0.0459849778684728,
+      "source": "proxy LightGBM (depth 4) fitted to model predictions"
+    }
+  ],
+  "lime_example": {
+    "churn_prob": 0.9929832991063834,
+    "weights": [
+      {
+        "rule": "monetary <= -0.85",
+        "weight": 0.4245883940194995
+      },
+      {
+        "rule": "data_usage_pos <= 0.00",
+        "weight": 0.0664321347044831
+      },
+      {
+        "rule": "average_monthly_data_usage_gb <= -0.86",
+        "weight": 0.03564624956909575
+      },
+      {
+        "rule": "purchase_rate <= 0.00",
+        "weight": 0.03328250753746603
+      },
+      {
+        "rule": "package_Basic 5GB > 0.00",
+        "weight": -0.02335152752144917
+      },
+      {
+        "rule": "province_Florida <= 0.00",
+        "weight": -0.022437588491947824
+      },
+      {
+        "rule": "29.00 < age <= 38.00",
+        "weight": 0.021643313523594013
+      },
+      {
+        "rule": "occupation_Salesperson <= 0.00",
+        "weight": -0.0202675951389003
+      }
+    ]
+  },
+  "figures": [
+    "D:\\Customer_Churn\\artifacts\\reports\\figures\\data_2025\\shap_global_production.png",
+    "D:\\Customer_Churn\\artifacts\\reports\\figures\\data_2025\\shap_segment_clv_segment_production.png",
+    "D:\\Customer_Churn\\artifacts\\reports\\figures\\data_2025\\shap_segment_age_group_production.png",
+    "D:\\Customer_Churn\\artifacts\\reports\\figures\\data_2025\\shap_segment_customer_type_label_production.png"
+  ]
+}

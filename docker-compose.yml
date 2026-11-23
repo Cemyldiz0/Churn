@@ -1,0 +1,40 @@
+# Cuvio – tek komutla çalıştırma:  docker compose up --build
+#   Arayüz : http://localhost:8080
+#   API    : http://localhost:8000/docs
+#   MLflow : http://localhost:5000   (sadece --profile dev ile)
+# Portlar doluysa .env içine CUVIO_UI_PORT=9090 ve/veya CUVIO_API_PORT=9000 yazın.
+services:
+  backend:
+    build:
+      context: .
+    image: cuvio-backend
+    ports: ["${CUVIO_API_PORT:-8000}:8000"]
+    env_file:
+      - path: .env          # ANTHROPIC_API_KEY (yoksa LLM katmanı şablon moduna düşer; uygulama yine çalışır)
+        required: false
+    volumes:
+      - cuvio-datasets:/app/data/datasets         # yüklenen veri setleri + onlara eğitilen modeller kalıcı
+      - cuvio-runtime:/app/artifacts/runtime      # eşik / aktif model ayarı + skorlanmış dosyalar kalıcı
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    image: cuvio-frontend
+    ports: ["${CUVIO_UI_PORT:-8080}:80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.1.1
+    profiles: ["dev"]
+    command: mlflow ui --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db
+    volumes:
+      - ./artifacts:/mlflow
+    ports: ["5000:5000"]
+
+volumes:
+  cuvio-datasets:
+  cuvio-runtime:

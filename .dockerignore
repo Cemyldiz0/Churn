@@ -1,0 +1,11 @@
+# Backend imajı (kök Dockerfile) için izin listesi: yalnızca gerekenler build context'e girer.
+# Frontend'in kendi context'i ve kendi .dockerignore dosyası var (frontend/).
+*
+!docker/constraints.txt
+!requirements.txt
+!cuvio
+!schemas
+!data/processed/v2
+!artifacts/models/data_2025
+**/__pycache__
+**/*.pyc
