@@ -1,5 +1,5 @@
 // Cuvio API istemcisi. Sayfalar backend ile SADECE bu dosya üzerinden konuşur.
-// Endpoint sözleşmesi: cuvio/api/routers/ + cuvio/api/schemas.py
+// Endpoint sözleşmesi: cuvio/api/routers/ + cuvio/schemas/api.py
 
 const BASE = '/api';
 
@@ -21,8 +21,6 @@ export const api = {
   health: () => request('/health'),
   models: () => request('/models'),
   inputSchema: () => request('/schema/input'),
-  datasetSchema: () => request('/schema/dataset'),
-  jobs: () => request('/jobs'),
 
   predict: (customer, model) => request('/predict', json('POST', { customer, model })),
   whatif: (customer, overrides, model) => request('/whatif', json('POST', { customer, overrides, model })),
@@ -58,12 +56,9 @@ export const api = {
   approveManifest: (id) => request(`/datasets/${id}/manifest/approve`, { method: 'POST' }),
   analyzeDataset: (id, target) => request(`/datasets/${id}/analyze${target ? `?target=${encodeURIComponent(target)}` : ''}`, { method: 'POST' }),
   trainDataset: (id, opts = {}) => request(`/datasets/${id}/train`, json('POST', opts)),
-  datasetJob: (id) => request(`/datasets/${id}/job`),
   activateDataset: (id) => request(`/datasets/${id}/activate`, { method: 'POST' }),
   activateBuiltin: () => request('/datasets/builtin/activate', { method: 'POST' }),
   charts: (id) => request(`/datasets/${id}/charts`),
-  datasetSegments: (id, by) => request(`/datasets/${id}/segments?by=${encodeURIComponent(by)}`),
-  drivers: (id) => request(`/datasets/${id}/drivers`),
 
   getSettings: () => request('/settings'),
   putSettings: (body) => request('/settings', json('PUT', body)),

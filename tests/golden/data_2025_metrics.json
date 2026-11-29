@@ -1,0 +1,8 @@
+{
+  "_doc": "Gömülü Data_2025 modelleri için SABİT referans metrikler (kilitli test seti: test_size=0.20, random_state=42). Pipeline'ın kendi çıktısından kopyalanmaz; modeller bilerek yeniden eğitildiğinde elle güncellenir. tests/test_regression.py ölçülen değerin referansın ± tolerance aralığında kaldığını denetler.",
+  "tolerance": 0.01,
+  "models": {
+    "production": {"roc_auc": 0.9918, "pr_auc": 0.9928, "n_features": 38},
+    "behavioral": {"roc_auc": 0.8186, "pr_auc": 0.8526, "n_features": 37}
+  }
+}

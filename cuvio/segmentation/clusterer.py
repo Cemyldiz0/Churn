@@ -15,7 +15,8 @@ from sklearn.metrics import davies_bouldin_score, silhouette_score
 from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import StandardScaler
 
-from ..core.schema import DatasetSchema, Roles
+from ..core.constants import Derived, Roles
+from ..schemas import DatasetSchema
 
 CLUSTER_NAMES = ["At-Risk", "Watch", "Stable", "Loyal", "Core", "Niche"]
 
@@ -34,7 +35,7 @@ class ClusterResult:
 
 class Clusterer:
     ROLE_ORDER = [Roles.MONETARY, Roles.DATA_USAGE, Roles.FREQUENCY, Roles.RECENCY, Roles.TENURE, Roles.ADD_ON, Roles.ROAMING]
-    DERIVED = ["friction_score"]
+    DERIVED = [Derived.FRICTION_SCORE]
 
     def __init__(self, schema: DatasetSchema, random_state: int = 42) -> None:
         self.schema, self.rs = schema, random_state

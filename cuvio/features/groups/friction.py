@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from ...core.schema import Roles
+from ...core.constants import Derived, FeatureKinds, Roles
 from ..base import FeatureGroup, FeatureSpec
 
 
@@ -17,8 +17,8 @@ class FrictionFeatures(FeatureGroup):
     def specs(self) -> list[FeatureSpec]:
         # friction_score için "requires" boş: en az bir bileşen varsa üretilir (transform içinde kontrol)
         return [
-            FeatureSpec("friction_score", [], self._friction, "numeric", "z(şikayet) + z(çağrı) − z(memnuniyet)"),
-            FeatureSpec("low_satisfaction", [Roles.SATISFACTION], self._low_sat, "binary", "Memnuniyet alt %25'te"),
+            FeatureSpec(Derived.FRICTION_SCORE, [], self._friction, FeatureKinds.NUMERIC, "z(şikayet) + z(çağrı) − z(memnuniyet)"),
+            FeatureSpec(Derived.LOW_SATISFACTION, [Roles.SATISFACTION], self._low_sat, FeatureKinds.BINARY, "Memnuniyet alt %25'te"),
         ]
 
     def fit(self, df: pd.DataFrame) -> "FrictionFeatures":
@@ -36,7 +36,7 @@ class FrictionFeatures(FeatureGroup):
 
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         if not self.state.get("components"):
-            self.produced, self.skipped = [], {"friction_score": ["complaints|cs_calls|satisfaction"]}
+            self.produced, self.skipped = [], {Derived.FRICTION_SCORE: ["|".join(self.SIGNS)]}
             return df.copy()
         return super().transform(df)
 

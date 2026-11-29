@@ -7,20 +7,23 @@ CLI:  python -m cuvio.explain --processed data/processed/v2 [--key production be
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from ..core.config import Paths, Settings
+from ..core.constants import Files
 from ..core.helpers import JsonIO
-from ..core.schema import DatasetSchema, Roles
-from ..data.service import DataService
-from ..features.service import FeatureService
+from ..features.builder import FeatureBuilder
+from ..features.groups import ValueFeatures
 from ..modeling.registry import ModelRegistry
+from ..schemas import DatasetSchema
 from .interactions import InteractionAnalyzer
 from .lime_explainer import LimeExplainer
 from .naming import FeatureNamer
@@ -32,12 +35,15 @@ class ExplainService:
 
     def __init__(self, paths: Paths | None = None, settings: Settings | None = None) -> None:
         self.paths = (paths or Paths()).ensure()
-        self.settings = settings or Settings()
+        self.settings = settings or Settings.load()
 
     def run(self, processed_dir: Path | str, keys: list[str] | None = None, log=print, models_dir: Path | str | None = None) -> dict:
         processed_dir = Path(processed_dir)
-        schema = DatasetSchema.from_json(processed_dir / DataService.SCHEMA_FILE)
-        df = pd.read_parquet(processed_dir / FeatureService.FEATURES_FILE)
+        schema = DatasetSchema.from_json(processed_dir / Files.SCHEMA)
+        df = pd.read_parquet(processed_dir / Files.FEATURES)
+        builder = FeatureBuilder.load(processed_dir / Files.BUILDER_STATE, settings=self.settings)
+        # kırılım boyutları: değer segmenti (veri setinin kendi kolonu ya da tahmini dilim) + türev boyutlar (yaş grubu, müşteri tipi ...)
+        seg_cols = list(dict.fromkeys(c for c in [ValueFeatures.segment_column(schema, df), *builder.dimension_columns(df)] if c))
         registry = ModelRegistry.at(models_dir) if models_dir else ModelRegistry(self.paths.models, schema.name)
         df_tr, df_te = train_test_split(df, test_size=self.settings.test_size, stratify=df[schema.target],
                                         random_state=self.settings.random_state)
@@ -49,14 +55,13 @@ class ExplainService:
             X_te = df_te.sample(n=min(self.N_EXPLAIN, len(df_te)), random_state=self.settings.random_state)
             X_bg = df_tr.sample(n=min(self.N_BACKGROUND, len(df_tr)), random_state=self.settings.random_state)
 
-            import time; t0 = time.time()
+            t0 = time.time()
             shp = ShapExplainer(b, namer, X_bg, self.settings.random_state)
             sv = shp.values(X_te)
             log(f"  shap: {len(X_te)} rows in {time.time()-t0:.0f}s")
             imp = shp.global_importance(sv, X_te)
             log("  top-5: " + ", ".join(f"{d['feature']}({d['mean_abs_shap']:.3f})" for d in imp[:5]))
 
-            seg_cols = [c for c in [schema.col(Roles.SEGMENT), "age_group", "customer_type_label"] if c and c in df_te]
             segments = {c: shp.segment_importance(sv, df_te.loc[X_te.index, c]) for c in seg_cols}
 
             X_fit = df_tr.sample(n=min(self.N_PROXY_FIT, len(df_tr)), random_state=self.settings.random_state)
@@ -73,9 +78,10 @@ class ExplainService:
                        "global_importance": imp, "segment_importance": segments, "interactions": inter,
                        "lime_example": {"churn_prob": float(proba.max()), "weights": lime},
                        "figures": [str(p) for p in figs]}
-            JsonIO.write(payload, registry.path(f"explain_{key}.json"))
+            target = registry.path(Files.EXPLAIN.format(key=key))
+            JsonIO.write(payload, target)
             out[key] = payload
-            log(f"  [save] {registry.path(f'explain_{key}.json')}")
+            log(f"  [save] {target}")
         return out
 
     # ── grafikler ──────────────────────────────────────────────────────────
@@ -96,7 +102,7 @@ class ExplainService:
             plt.figure(figsize=(1.6 * len(seg) + 3, 0.45 * len(feats) + 2))
             plt.imshow(mat.to_numpy(), aspect="auto", cmap="Reds")
             plt.xticks(range(len(mat.columns)), mat.columns, rotation=30, ha="right")
-            plt.yticks(range(len(feats)), [FeatureNamer(schema, []).display(f) for f in feats])
+            plt.yticks(range(len(feats)), [FeatureNamer(schema).display(f) for f in feats])
             plt.colorbar(label="mean |SHAP|"); plt.title(f"Segment drivers by {by} – {label}"); plt.tight_layout()
             p = figdir / f"shap_segment_{by}_{key}.png"; plt.savefig(p, dpi=150); plt.close(); paths.append(p)
         return paths

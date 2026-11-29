@@ -21,11 +21,15 @@ ENV CUVIO_EMBEDDING_MODEL=${CUVIO_EMBEDDING_MODEL}
 RUN python -c "import os; from sentence_transformers import SentenceTransformer; SentenceTransformer(os.environ['CUVIO_EMBEDDING_MODEL'])"
 ENV HF_HUB_OFFLINE=1
 
-# Kod + gömülü (hazır eğitilmiş) veri seti: uygulama eğitim yapmadan açılır
+# Hazır eğitilmiş modeller + işlenmiş referans veri: GitHub Release'ten indirilir, sha256 ile doğrulanır
+# (sürüm model_bundle.json içinde). Uygulama eğitim yapmadan açılır.
+COPY scripts/model_bundle.py scripts/model_bundle.py
+COPY model_bundle.json model_bundle.json
+# Repo gizliyse token build secret olarak verilir (imaja yazılmaz):  GH_TOKEN=$(gh auth token) docker compose up --build
+RUN --mount=type=secret,id=gh_token,required=false \n    GH_TOKEN="$(cat /run/secrets/gh_token 2>/dev/null || true)" python scripts/model_bundle.py fetch
+
 COPY cuvio cuvio
 COPY schemas schemas
-COPY data/processed/v2 data/processed/v2
-COPY artifacts/models/data_2025 artifacts/models/data_2025
 
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=90s --retries=5 \

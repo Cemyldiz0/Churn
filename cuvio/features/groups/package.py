@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from ...core.schema import Roles
+from ...core.constants import Derived, FeatureKinds, Roles
 from ..base import FeatureGroup, FeatureSpec
 
 
@@ -16,10 +16,10 @@ class PackageFeatures(FeatureGroup):
 
     def specs(self) -> list[FeatureSpec]:
         return [
-            FeatureSpec("pkg_tier", [Roles.PACKAGE], self._pkg_tier, "numeric", "Paket büyüklük sırası"),
-            FeatureSpec("nbo_tier", [Roles.NEXT_BEST_OFFER], self._nbo_tier, "action", "Önerilen paketin sırası"),
-            FeatureSpec("nbo_tier_delta", [Roles.NEXT_BEST_OFFER, Roles.PACKAGE], self._nbo_delta, "action", "Öneri − mevcut"),
-            FeatureSpec("nbo_is_upgrade", [Roles.NEXT_BEST_OFFER, Roles.PACKAGE], self._nbo_upgrade, "action", "Öneri yükseltme mi"),
+            FeatureSpec(Derived.PKG_TIER, [Roles.PACKAGE], self._pkg_tier, FeatureKinds.NUMERIC, "Paket büyüklük sırası"),
+            FeatureSpec(Derived.NBO_TIER, [Roles.NEXT_BEST_OFFER], self._nbo_tier, FeatureKinds.ACTION, "Önerilen paketin sırası"),
+            FeatureSpec(Derived.NBO_TIER_DELTA, [Roles.NEXT_BEST_OFFER, Roles.PACKAGE], self._nbo_delta, FeatureKinds.ACTION, "Öneri − mevcut"),
+            FeatureSpec(Derived.NBO_IS_UPGRADE, [Roles.NEXT_BEST_OFFER, Roles.PACKAGE], self._nbo_upgrade, FeatureKinds.ACTION, "Öneri yükseltme mi"),
         ]
 
     def fit(self, df: pd.DataFrame) -> "PackageFeatures":

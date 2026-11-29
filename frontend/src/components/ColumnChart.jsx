@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { COLORS, num, pct } from '../theme';
 
-const W = 320, INK = '#475569', MUTED = '#94A3B8', GRID = '#EEF2F6';
+const W = 320, INK = '#545C56', MUTED = '#9AA19A', GRID = '#EEECE4';
 const CHURN = COLORS.high, STAY = COLORS.blue;      // doğrulandı: renk körlüğü ayrımı ΔE 26.7 (validate_palette)
 
 const Tip = ({ tip }) => tip && (
   <div style={{ position: 'absolute', left: Math.min(tip.x, W - 150), top: 0, pointerEvents: 'none', background: '#fff', border: `1px solid ${COLORS.border}`,
-    borderRadius: 8, padding: '6px 10px', fontSize: 11, color: '#334155', boxShadow: '0 4px 12px rgba(15,23,42,.1)', zIndex: 5, whiteSpace: 'nowrap' }}>
+    borderRadius: 8, padding: '6px 10px', fontSize: 11, color: '#3A423D', boxShadow: '0 4px 12px rgba(15,23,42,.1)', zIndex: 5, whiteSpace: 'nowrap' }}>
     <strong>{tip.title}</strong>{tip.rows.map(([k, v]) => <div key={k}><span style={{ color: MUTED }}>{k}: </span>{v}</div>)}
   </div>
 );
@@ -63,7 +63,7 @@ function Numeric({ data, baseRate }) {
   return (
     <div style={{ position: 'relative' }}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Distribution for churned and retained customers">
-        <line x1={m.l} x2={W - m.r} y1={m.t + ih} y2={m.t + ih} stroke="#CBD5E1" />
+        <line x1={m.l} x2={W - m.r} y1={m.t + ih} y2={m.t + ih} stroke="#CFD3CB" />
         {dens.map((d, i) => (
           <g key={i} onMouseEnter={() => setTip({ x: m.l + i * bw, title: `${fmt(d.x0)} – ${fmt(d.x1)}`, rows: [['Churned', `${num(d.churned)} (${pct(d.c)})`], ['Retained', `${num(d.retained)} (${pct(d.r)})`]] })} onMouseLeave={() => setTip(null)}>
             <rect x={m.l + i * bw} y={m.t} width={bw} height={ih} fill="transparent" />

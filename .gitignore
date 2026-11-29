@@ -10,17 +10,13 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 
-# Deney takibi ve çalışma zamanı dosyaları
-ml/mlflow.db
-ml/mlartifacts/
-backend/app/data/jobs/
-backend/app/data/settings.json
-
-# Kök dizindeki ham veri kopyası (asıl kopya data/raw/ altında)
-/Data_2025.xlsx.xlsx
-
-# Eğitilmiş modeller ve işlenmiş veri REPO'DA TUTULUR:
-# docker compose up --build klondan doğrudan çalışsın diye (behavioral.joblib ~29 MB).
+# Eğitim çıktıları repo'da tutulmaz: modeller, raporlar, MLflow kaydı, çalışma zamanı dosyaları.
+# Hazır modeller GitHub Release'ten gelir:  python scripts/model_bundle.py fetch
+artifacts/
+# İşlenmiş veri ham veriden üretilir (ya da model paketiyle birlikte gelir)
+data/processed/
+# Release'e yüklenecek paket (python scripts/model_bundle.py pack)
+/dist/
 
 # CatBoost eğitim logları
 catboost_info/
@@ -29,6 +25,3 @@ catboost_info/
 data/datasets/
 # Büyük üretilmiş/indirilmiş veri
 data/synthetic/*.xlsx
-
-# Çalışma zamanı verisi (ayarlar, skorlanmış dosyalar); Docker'da volume olarak tutulur
-artifacts/runtime/

@@ -1,0 +1,27 @@
+{
+  "_note": "Assumption table: unit costs and expected retention uplift are placeholders to be set by the business team. Rules are keyed by VALUE TIER, not by segment name: a dataset's segments are mapped to tiers through 'aliases' (known labels) or, failing that, by their rank from lowest to highest value. Tier '*' applies when no segment information exists.",
+  "aliases": {"vip": "top", "platinum": "high", "gold": "upper_mid", "silver": "lower_mid", "bronze": "low", "basic": "low", "costly customer": "unprofitable"},
+  "rules": [
+    {"tier": "top", "risk_level": "High", "action": "Dedicated account manager call + loyalty bonus", "cost": 250, "expected_retention_uplift": 0.45, "priority": "Critical"},
+    {"tier": "top", "risk_level": "Medium", "action": "Proactive service check + priority support", "cost": 120, "expected_retention_uplift": 0.25, "priority": "High"},
+    {"tier": "top", "risk_level": "Low", "action": "VIP appreciation program", "cost": 60, "expected_retention_uplift": 0.05, "priority": "Low"},
+    {"tier": "high", "risk_level": "High", "action": "Personalised retention offer (NBO) + 15% discount", "cost": 180, "expected_retention_uplift": 0.4, "priority": "Critical"},
+    {"tier": "high", "risk_level": "Medium", "action": "Upgrade offer (NBO) with first month free", "cost": 90, "expected_retention_uplift": 0.22, "priority": "High"},
+    {"tier": "high", "risk_level": "Low", "action": "Annual renewal bonus", "cost": 40, "expected_retention_uplift": 0.05, "priority": "Low"},
+    {"tier": "upper_mid", "risk_level": "High", "action": "NBO package switch + 10% discount for 6 months", "cost": 140, "expected_retention_uplift": 0.35, "priority": "Critical"},
+    {"tier": "upper_mid", "risk_level": "Medium", "action": "Free add-on for 3 months", "cost": 60, "expected_retention_uplift": 0.2, "priority": "Medium"},
+    {"tier": "upper_mid", "risk_level": "Low", "action": "Loyalty points", "cost": 25, "expected_retention_uplift": 0.04, "priority": "Low"},
+    {"tier": "lower_mid", "risk_level": "High", "action": "NBO offer + commitment discount", "cost": 100, "expected_retention_uplift": 0.3, "priority": "High"},
+    {"tier": "lower_mid", "risk_level": "Medium", "action": "Usage-based upsell (NBO)", "cost": 45, "expected_retention_uplift": 0.15, "priority": "Medium"},
+    {"tier": "lower_mid", "risk_level": "Low", "action": "Newsletter + loyalty points", "cost": 10, "expected_retention_uplift": 0.03, "priority": "Low"},
+    {"tier": "low", "risk_level": "High", "action": "Low-cost digital campaign (SMS/app) with NBO", "cost": 20, "expected_retention_uplift": 0.15, "priority": "Medium"},
+    {"tier": "low", "risk_level": "Medium", "action": "App notification with usage tips", "cost": 5, "expected_retention_uplift": 0.08, "priority": "Low"},
+    {"tier": "low", "risk_level": "Low", "action": "No action", "cost": 0, "expected_retention_uplift": 0.0, "priority": "Low"},
+    {"tier": "unprofitable", "risk_level": "High", "action": "Let churn / minimal digital touch", "cost": 2, "expected_retention_uplift": 0.05, "priority": "Low"},
+    {"tier": "unprofitable", "risk_level": "Medium", "action": "No action", "cost": 0, "expected_retention_uplift": 0.0, "priority": "Low"},
+    {"tier": "unprofitable", "risk_level": "Low", "action": "No action", "cost": 0, "expected_retention_uplift": 0.0, "priority": "Low"},
+    {"tier": "*", "risk_level": "High", "action": "Retention call + best available offer", "cost": 80, "expected_retention_uplift": 0.25, "priority": "High"},
+    {"tier": "*", "risk_level": "Medium", "action": "Digital retention campaign", "cost": 20, "expected_retention_uplift": 0.12, "priority": "Medium"},
+    {"tier": "*", "risk_level": "Low", "action": "No action", "cost": 0, "expected_retention_uplift": 0.0, "priority": "Low"}
+  ]
+}

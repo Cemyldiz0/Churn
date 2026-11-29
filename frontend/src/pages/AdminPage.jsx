@@ -29,7 +29,7 @@ function ThresholdOptimizer({ update }) {
       {res && (<div style={{ marginTop: 16 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginBottom: 12 }}>
           {[['Optimal threshold', res.best.threshold.toFixed(2), COLORS.blue], ['Total cost at optimum', '$' + num(res.best.cost), COLORS.ink], [`Cost at current (${res.current.threshold.toFixed(2)})`, '$' + num(res.current.cost), COLORS.slate], ['Savings on test set', '$' + num(res.savings_vs_current), res.savings_vs_current > 0 ? COLORS.low : COLORS.slate]].map(([l, v, c]) => (
-            <div key={l} style={{ padding: 12, background: '#F8FAFC', borderRadius: 8 }}><div style={{ fontSize: 11, color: COLORS.slate }}>{l}</div><div style={{ fontSize: 18, fontWeight: 700, color: c }}>{v}</div></div>))}
+            <div key={l} style={{ padding: 12, background: '#F8F7F2', borderRadius: 8 }}><div style={{ fontSize: 11, color: COLORS.slate }}>{l}</div><div style={{ fontSize: 18, fontWeight: 700, color: c }}>{v}</div></div>))}
         </div>
         <LineChart data={res.curve} xKey="threshold" height={180} showLegend={false} marginLeft={72} xFormat={v => v.toFixed(2)} yFormat={v => '$' + num(v)} refX={res.best.threshold} refXLabel="optimum"
           series={[{ key: 'cost', label: 'Total cost', color: COLORS.high }]} />
@@ -51,21 +51,21 @@ export default function AdminPage() {
   const save = async (body) => { setSaving(true); try { await update(body); } finally { setSaving(false); } };
   return (
     <div>
-      <PageHeader title="Admin & settings" subtitle="Decision threshold, active model, cost-based optimisation, role model (conceptual)" />
+      <PageHeader title="Settings" subtitle="Decision threshold, active model, cost-based optimisation, role model (conceptual)" />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
         <Card>
           <h3 style={{ ...h3, display: 'flex', alignItems: 'center', gap: 8 }}><Target size={16} color={COLORS.blue} />Decision threshold</h3>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}><span style={{ fontSize: 13, color: '#475569' }}>A customer is flagged when p ≥ threshold</span><span style={{ fontSize: 16, fontWeight: 700, color: COLORS.blue }}>{thr.toFixed(2)}</span></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}><span style={{ fontSize: 13, color: '#545C56' }}>A customer is flagged when p ≥ threshold</span><span style={{ fontSize: 16, fontWeight: 700, color: COLORS.blue }}>{thr.toFixed(2)}</span></div>
           <input type="range" min={0.1} max={0.9} step={0.05} value={thr} onChange={e => setThr(+e.target.value)} onMouseUp={() => save({ threshold: thr })} onTouchEnd={() => save({ threshold: thr })} style={{ width: '100%' }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94A3B8', marginTop: 4 }}><span>High recall (0.1)</span><span>Balanced (0.5)</span><span>High precision (0.9)</span></div>
-          <div style={{ padding: 14, background: '#F8FAFC', borderRadius: 8, fontSize: 12, color: '#475569', lineHeight: 1.8, marginTop: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#9AA19A', marginTop: 4 }}><span>High recall (0.1)</span><span>Balanced (0.5)</span><span>High precision (0.9)</span></div>
+          <div style={{ padding: 14, background: '#F8F7F2', borderRadius: 8, fontSize: 12, color: '#545C56', lineHeight: 1.8, marginTop: 14 }}>
             Saved threshold <strong>{settings.threshold.toFixed(2)}</strong> → <strong>{num(settings.flagged_at_threshold)}</strong> of {num(settings.total_customers)} customers flagged ({pct(settings.flagged_at_threshold / settings.total_customers, 0)}). {saving && '· saving…'}
           </div>
         </Card>
         <Card>
           <h3 style={{ ...h3, display: 'flex', alignItems: 'center', gap: 8 }}><Layers size={16} color={COLORS.purple} />Active model</h3>
           {models.map(m => (
-            <div key={m.key} onClick={() => !m.active && save({ active_model: m.key })} style={{ padding: '12px 16px', borderRadius: 8, border: m.active ? `2px solid ${COLORS.blue}` : `1px solid ${COLORS.border}`, background: m.active ? '#EFF6FF' : '#fff', marginBottom: 8, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div key={m.key} onClick={() => !m.active && save({ active_model: m.key })} style={{ padding: '12px 16px', borderRadius: 8, border: m.active ? `2px solid ${COLORS.blue}` : `1px solid ${COLORS.border}`, background: m.active ? '#E8F1F4' : '#fff', marginBottom: 8, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{m.active && <CheckCircle size={16} color={COLORS.blue} />}<span style={{ fontSize: 13, fontWeight: m.active ? 700 : 500, color: COLORS.ink }}>{m.label}</span></div>
                 <div style={{ fontSize: 11, color: COLORS.slate, marginTop: 2 }}>{m.experiment} · {m.algorithm} · {m.n_features} features · trained {m.trained_at?.slice(0, 16).replace('T', ' ')}</div></div>
               {m.test && <span style={{ fontSize: 12, color: COLORS.slate }}>AUC {m.test.roc_auc.toFixed(4)} · F1 {m.test.f1.toFixed(3)}</span>}

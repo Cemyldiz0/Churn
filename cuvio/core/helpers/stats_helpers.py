@@ -71,6 +71,22 @@ class StatsHelper:
             return None
         return [float(v) for v in vals]
 
+    # ── Fonksiyonel bağımlılık (kopya / türev kolonlar) ────────────────────
+    @staticmethod
+    def functional_dependencies(df: pd.DataFrame, max_unique: int = 60, min_rows_per_value: int = 5) -> dict[str, list[str]]:
+        """b = f(a) ilişkileri (ikisi de az değerli kolonlar arasında). Dönen: bağımlı -> [belirleyiciler]."""
+        n = len(df)
+        nun = df.nunique()
+        cols = [c for c in df.columns if 2 <= nun[c] <= max_unique and n / nun[c] >= min_rows_per_value
+                and not (pd.api.types.is_float_dtype(df[c]) and nun[c] > max_unique // 2)]
+        out: dict[str, list[str]] = {}
+        for a in cols:
+            g = df.groupby(a, observed=True, dropna=False)
+            for b in cols:
+                if b != a and nun[b] <= nun[a] and g[b].nunique(dropna=False).max() == 1:
+                    out.setdefault(b, []).append(a)
+        return out
+
     # ── Çoklu bağlantı ─────────────────────────────────────────────────────
     @staticmethod
     def high_correlation_pairs(df: pd.DataFrame, threshold: float = 0.8) -> list[tuple[str, str, float]]:

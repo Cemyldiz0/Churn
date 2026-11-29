@@ -12,6 +12,7 @@ from pathlib import Path
 
 import joblib
 
+from ..core.constants import Files
 from ..core.helpers import JsonIO
 
 
@@ -41,8 +42,6 @@ class ModelBundle:
 
 
 class ModelRegistry:
-    METRICS_FILE = "metrics.json"
-
     def __init__(self, root: Path | str, dataset: str) -> None:
         self.dir = Path(root) / dataset
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -64,16 +63,16 @@ class ModelRegistry:
             raise FileNotFoundError(f"model yok: {path}")
         return joblib.load(path)
 
-    RESERVED = {"segments"}          # aynı klasördeki model olmayan joblib'ler
+    RESERVED = {Path(Files.CLUSTERER).stem}          # aynı klasördeki model olmayan joblib'ler
 
     def keys(self) -> list[str]:
         return sorted(p.stem for p in self.dir.glob("*.joblib") if p.stem not in self.RESERVED)
 
     def write_metrics(self, metrics: dict) -> Path:
-        return JsonIO.write(metrics, self.dir / self.METRICS_FILE)
+        return JsonIO.write(metrics, self.dir / Files.METRICS)
 
     def read_metrics(self) -> dict:
-        return JsonIO.read(self.dir / self.METRICS_FILE)
+        return JsonIO.read(self.dir / Files.METRICS)
 
     def path(self, name: str) -> Path:
         return self.dir / name

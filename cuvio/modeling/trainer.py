@@ -15,8 +15,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
 from ..core.config import Settings
-from ..core.schema import DatasetSchema
 from ..features.builder import FeatureBuilder
+from ..schemas import DatasetSchema
 from .catalog import ModelEntry
 from .evaluator import Evaluator
 from .preprocessor import PreprocessorFactory

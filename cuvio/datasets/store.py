@@ -14,7 +14,6 @@ Durumlar: uploaded → analyzed (taslak manifest) → approved → training → 
 from __future__ import annotations
 
 import json
-import re
 import sqlite3
 import threading
 import uuid
@@ -24,9 +23,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..core.helpers import JsonIO, TableIO
-from ..core.manifest import Manifest
-from ..nlp.profile import fold
+from ..core.constants import DatasetStatus, Files
+from ..core.helpers import JsonIO, TableIO, TextHelper
+from ..schemas import Manifest
 
 _SCHEMA = """CREATE TABLE IF NOT EXISTS datasets (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, filename TEXT NOT NULL, rows INTEGER, columns INTEGER,
@@ -60,7 +59,7 @@ class DatasetStore:
     def processed_dir(self, ds_id: str) -> Path: return self.dir(ds_id) / "processed"
     def models_dir(self, ds_id: str) -> Path: return self.dir(ds_id) / "models"
     def runtime_dir(self, ds_id: str) -> Path: return self.dir(ds_id) / "runtime"
-    def manifest_path(self, ds_id: str) -> Path: return self.dir(ds_id) / "manifest.json"
+    def manifest_path(self, ds_id: str) -> Path: return self.dir(ds_id) / Files.MANIFEST
 
     def raw_path(self, ds_id: str) -> Path:
         hits = sorted(self.dir(ds_id).glob("raw.*"))
@@ -76,14 +75,14 @@ class DatasetStore:
         df = TableIO.read_bytes(data, filename)            # okunamıyorsa burada patlar, kayıt oluşmaz
         if df.empty or df.shape[1] < 2:
             raise ValueError("tablo boş ya da tek kolonlu")
-        stem = re.sub(r"[^a-z0-9]+", "_", fold(Path(filename).stem).lower()).strip("_")[:40] or "dataset"
+        stem = TextHelper.slug(Path(filename).stem) or "dataset"
         ds_id = f"{stem}_{uuid.uuid4().hex[:6]}"
         d = self.dir(ds_id); d.mkdir(parents=True)
         (d / f"raw{suffix}").write_bytes(data)
         now = datetime.now().isoformat(timespec="seconds")
         with self._lock, self._conn() as c:
             c.execute("INSERT INTO datasets (id,name,filename,rows,columns,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
-                      (ds_id, name or Path(filename).stem, filename, len(df), df.shape[1], "uploaded", now, now))
+                      (ds_id, name or Path(filename).stem, filename, len(df), df.shape[1], DatasetStatus.UPLOADED, now, now))
         return self.get(ds_id)
 
     def get(self, ds_id: str) -> dict:
@@ -143,8 +142,7 @@ class DatasetStore:
 
     def save_manifest(self, ds_id: str, manifest: Manifest) -> None:
         manifest.to_json(self.manifest_path(ds_id))
-        for stale in ("charts.json",):                 # manifest değişince türetilmiş önbellekler geçersiz
-            (self.dir(ds_id) / stale).unlink(missing_ok=True)
+        (self.dir(ds_id) / Files.CHARTS).unlink(missing_ok=True)     # manifest değişince türetilmiş önbellek geçersiz
 
     def read_json(self, ds_id: str, name: str) -> dict | None:
         p = self.dir(ds_id) / name

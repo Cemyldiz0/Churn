@@ -17,10 +17,9 @@ from pathlib import Path
 import pandas as pd
 
 from ..core.config import Paths, Settings
-from ..core.schema import DatasetSchema, Roles
-from ..data.service import DataService
+from ..core.constants import Experiments, Files, ModelKeys, Roles
 from ..features.builder import FeatureBuilder
-from ..features.service import FeatureService
+from ..schemas import DatasetSchema
 from .catalog import ModelCatalog
 from .evaluator import Evaluator
 from .registry import ModelBundle, ModelRegistry
@@ -29,30 +28,30 @@ from .trainer import ChurnTrainer
 
 
 class ModelingService:
-    REGISTRY_PLAN = {"production": ("core", "Production (Random Forest)"),
-                     "behavioral": ("behavioral", "Behavioral (no spending)")}
+    REGISTRY_PLAN = {ModelKeys.PRODUCTION: (Experiments.CORE, "Production (Random Forest)"),
+                     ModelKeys.BEHAVIORAL: (Experiments.BEHAVIORAL, "Behavioral (no spending)")}
 
     def __init__(self, paths: Paths | None = None, settings: Settings | None = None) -> None:
         self.paths = (paths or Paths()).ensure()
-        self.settings = settings or Settings()
+        self.settings = settings or Settings.load()
 
     def run(self, processed_dir: Path | str, compare: bool = False, quick: bool = False,
             mlflow: bool = True, log=print, models_dir: Path | str | None = None) -> dict:
         processed_dir = Path(processed_dir)
-        schema = DatasetSchema.from_json(processed_dir / DataService.SCHEMA_FILE)
-        builder = FeatureBuilder.load(processed_dir / FeatureService.BUILDER_FILE)
-        df = pd.read_parquet(processed_dir / FeatureService.FEATURES_FILE)
+        schema = DatasetSchema.from_json(processed_dir / Files.SCHEMA)
+        builder = FeatureBuilder.load(processed_dir / Files.BUILDER_STATE, settings=self.settings)
+        df = pd.read_parquet(processed_dir / Files.FEATURES)
 
-        tracker = ExperimentTracker(enabled=mlflow, db_path=self.paths.root / "artifacts" / "mlflow.db", experiment=f"cuvio-{schema.name}")
+        tracker = ExperimentTracker(enabled=mlflow, db_path=self.paths.mlflow_db, experiment=f"cuvio-{schema.name}")
         trainer = ChurnTrainer(schema, builder, self.settings, tracker)
         trainer.split(df)
         log(f"[split] train {len(trainer.df_tr)} / test {len(trainer.df_te)} · pozitif oran %{df[schema.target].mean()*100:.1f}")
 
         catalog = ModelCatalog(self.settings.random_state, quick)
         entries = catalog.comparison() if compare else [catalog.production()]
-        experiments = [e for e in FeatureBuilder.EXPERIMENTS
-                       if not (e == "behavioral" and not (schema.col(Roles.MONETARY) or schema.suspect_columns))
-                       and not (e == "with_derived" and not schema.derived_columns)]
+        experiments = [e for e in Experiments.ALL
+                       if not (e == Experiments.BEHAVIORAL and not (schema.col(Roles.MONETARY) or schema.suspect_columns))
+                       and not (e == Experiments.WITH_DERIVED and not schema.derived_columns)]
         results = {exp: trainer.train_experiment(exp, entries, log) for exp in experiments}
 
         registry = ModelRegistry.at(models_dir) if models_dir else ModelRegistry(self.paths.models, schema.name)
@@ -79,7 +78,7 @@ class ModelingService:
                                    for exp, r in results.items()},
                    "registry": registry_out, "mlflow": tracker.enabled}
         registry.write_metrics(metrics)
-        log(f"[metrics] {registry.dir / ModelRegistry.METRICS_FILE}")
+        log(f"[metrics] {registry.path(Files.METRICS)}")
         return metrics
 
 

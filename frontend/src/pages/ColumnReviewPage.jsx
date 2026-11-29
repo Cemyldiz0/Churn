@@ -5,14 +5,14 @@ import { api, useApi } from '../api';
 import { Card, ErrorBox, Loading, PageHeader, Tabs } from '../components/ui';
 import { COLORS, btnGhost, btnPrimary, input, td, th } from '../theme';
 
-const ROLE_COLOR = { target: '#7C3AED', id: '#64748B', leakage: '#DC2626', date: '#0891B2', binary: '#2563EB', categorical: '#2563EB', ordinal: '#2563EB', numeric: '#2563EB', text: '#64748B', ignore: '#94A3B8' };
+const ROLE_COLOR = { target: '#74486E', id: '#6F776F', leakage: '#B23A26', date: '#2A7F8F', binary: '#184E60', categorical: '#184E60', ordinal: '#184E60', numeric: '#184E60', text: '#6F776F', ignore: '#9AA19A' };
 const SOURCE = { rule: 'Rule', embedding: 'Embedding', llm: 'Claude', stats: 'Statistics', user: 'You', lexical: 'Dictionary' };
 const WARN = { suspected_leakage: 'Almost determines the target on its own', redundant: 'Redundant copy', one_to_one: 'One-to-one with another column', high_cardinality: 'Many categories' };
 
 const Confidence = ({ v }) => {
   const c = v >= 0.85 ? COLORS.low : v >= 0.7 ? COLORS.medium : COLORS.high;
-  return <span title="How sure the system is about role and concept" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#334155' }}>
-    <span style={{ width: 44, height: 5, background: '#E2E8F0', borderRadius: 3, overflow: 'hidden' }}><span style={{ display: 'block', width: `${v * 100}%`, height: '100%', background: c }} /></span>{Math.round(v * 100)}%</span>;
+  return <span title="How sure the system is about role and concept" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#3A423D' }}>
+    <span style={{ width: 44, height: 5, background: '#E3E1D9', borderRadius: 3, overflow: 'hidden' }}><span style={{ display: 'block', width: `${v * 100}%`, height: '100%', background: c }} /></span>{Math.round(v * 100)}%</span>;
 };
 
 export default function ColumnReviewPage({ datasetId, goTo }) {
@@ -41,7 +41,7 @@ export default function ColumnReviewPage({ datasetId, goTo }) {
     <div>
       <PageHeader title="Column review" subtitle={`${m.dataset_id} · target “${m.target.column}” (positive = ${String(m.target.positive)}) · ${data.summary.in_model} of ${cols.length} columns go into the model`}
         right={<div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: m.status === 'approved' ? COLORS.low : '#B45309' }}>{m.status === 'approved' ? 'Approved' : 'Draft – not approved yet'}</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: m.status === 'approved' ? COLORS.low : '#8C5A0C' }}>{m.status === 'approved' ? 'Approved' : 'Draft – not approved yet'}</span>
           <button style={btnGhost} disabled={busy} title="Discard edits and run the automatic analysis again" onClick={() => window.confirm('Re-run the automatic analysis? Your corrections will be lost.') && act(() => api.analyzeDataset(datasetId))}><RotateCcw size={12} />Re-analyse</button>
           <button style={btnGhost} disabled={busy || !dirty} onClick={save}><Save size={12} />Save edits{dirty ? ` (${Object.keys(edits).length})` : ''}</button>
           <button style={{ ...btnPrimary, background: COLORS.low }} disabled={busy || data.errors.length > 0} onClick={approve}><CheckCircle size={14} />{dirty ? 'Save & approve' : 'Approve manifest'}</button>
@@ -63,9 +63,9 @@ export default function ColumnReviewPage({ datasetId, goTo }) {
             const role = cur(c, 'role'), edited = !!edits[c.name];
             const modelRole = onto.data.model_roles.includes(role);
             return (
-              <tr key={c.name} style={{ borderTop: `1px solid ${COLORS.border}`, background: edited ? '#FFFBEB' : '#fff' }}>
+              <tr key={c.name} style={{ borderTop: `1px solid ${COLORS.border}`, background: edited ? '#FBF6E6' : '#fff' }}>
                 <td style={{ ...td, maxWidth: 240 }}><div style={{ fontWeight: 600, color: COLORS.ink, wordBreak: 'break-word' }}>{c.name}</div>
-                  <div style={{ fontSize: 11, color: '#94A3B8' }}>{c.dtype} · {c.n_unique} unique{c.standardized ? ' · z-scored' : ''}{c.derived ? ' · derived' : ''}</div></td>
+                  <div style={{ fontSize: 11, color: '#9AA19A' }}>{c.dtype} · {c.n_unique} unique{c.standardized ? ' · z-scored' : ''}{c.derived ? ' · derived' : ''}</div></td>
                 <td style={td}><select value={role} onChange={e => set(c.name, 'role', e.target.value)} style={{ ...input, width: 122, color: ROLE_COLOR[role], fontWeight: 600 }}>
                   {onto.data.roles.map(r => <option key={r} value={r}>{r}</option>)}</select></td>
                 <td style={td}><select value={cur(c, 'concept') ?? ''} onChange={e => set(c.name, 'concept', e.target.value || null)} style={{ ...input, width: 190 }}>
@@ -75,7 +75,7 @@ export default function ColumnReviewPage({ datasetId, goTo }) {
                 <td style={td}><Confidence v={c.confidence} /></td>
                 <td style={{ ...td, fontSize: 12 }}>{SOURCE[c.source] || c.source}</td>
                 <td style={{ ...td, fontSize: 12, maxWidth: 380 }}>{c.reason}
-                  {c.warnings.map(w => <div key={w} style={{ color: '#B45309', display: 'flex', gap: 4, alignItems: 'center', marginTop: 3 }}><AlertTriangle size={11} />{WARN[w] || w}{c.duplicate_of && (w === 'redundant' || w === 'one_to_one') ? `: ${c.duplicate_of}` : ''}</div>)}</td>
+                  {c.warnings.map(w => <div key={w} style={{ color: '#8C5A0C', display: 'flex', gap: 4, alignItems: 'center', marginTop: 3 }}><AlertTriangle size={11} />{WARN[w] || w}{c.duplicate_of && (w === 'redundant' || w === 'one_to_one') ? `: ${c.duplicate_of}` : ''}</div>)}</td>
               </tr>);
           })}</tbody>
         </table>

@@ -3,10 +3,10 @@ import { RefreshCw } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useModel } from '../ModelContext';
 import { Card, ErrorBox, Loading, PageHeader, PriorityBadge, RiskBadge } from '../components/ui';
-import { COLORS, SEGMENT_COLORS, h3, input, label, num, pct, riskColor, td, th } from '../theme';
+import { COLORS, h3, input, label, num, pct, riskColor, riskLevel, td, th } from '../theme';
 
 export default function RetentionPage() {
-  const { settings, models } = useModel();
+  const { settings, models, riskBands, segmentColor } = useModel();
   const model = settings?.active_model;
   const { data, error, loading } = useApi(() => api.retention(model), [model]);
   const schema = useApi(() => api.inputSchema(), []);
@@ -29,23 +29,27 @@ export default function RetentionPage() {
 
   return (
     <div>
-      <PageHeader title="Retention strategies" subtitle="Segment × risk action matrix (ranked by value saved) and a live what-if simulator on the real model" />
+      <PageHeader title="Retention plan" subtitle={`${data.segment_column ? 'Segment × risk' : 'Risk-level'} action matrix (ranked by value saved) and a live what-if simulator on the real model`} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 16 }}>
         {[['Action cells', rows.length], ['Customers covered', num(rows.reduce((s, r) => s + r.customers, 0))], ['Expected customers saved', num(totSaved)], ['Total campaign cost', '$' + num(totCost)]].map(([l, v]) => (
           <Card key={l} style={{ padding: '14px 18px' }}><div style={{ fontSize: 11, color: COLORS.slate, fontWeight: 600, textTransform: 'uppercase' }}>{l}</div><div style={{ fontSize: 22, fontWeight: 700, color: COLORS.ink }}>{v}</div></Card>))}
       </div>
       <Card style={{ padding: 0, overflow: 'hidden', marginBottom: 20 }}>
         <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead><tr style={{ background: '#F8FAFC' }}>{['Segment', 'Risk', 'Customers', 'Avg prob', data.value_column ? 'Avg value' : null, 'Action', 'Unit cost', 'Uplift', 'Saved (exp.)', 'Value saved', 'Priority'].filter(Boolean).map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <thead><tr style={{ background: '#F8F7F2' }}>{['Segment', 'Risk', 'Customers', 'Avg prob', data.value_column ? `Avg ${data.value_label}` : null, 'Action', 'Unit cost', 'Uplift', 'Saved (exp.)', 'Value saved', 'Priority'].filter(Boolean).map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{rows.map((r, i) => (
-            <tr key={i} style={{ borderBottom: '1px solid #F1F5F9' }}>
-              <td style={{ ...td, fontWeight: 700, color: SEGMENT_COLORS[r.segment] || COLORS.ink }}>{r.segment}</td><td style={td}><RiskBadge risk={r.risk_level} /></td>
+            <tr key={i} style={{ borderBottom: '1px solid #F0EEE7' }}>
+              <td style={{ ...td, fontWeight: 700, color: segmentColor(r.segment, COLORS.ink) }}>{r.segment}</td><td style={td}><RiskBadge risk={r.risk_level} /></td>
               <td style={td}>{num(r.customers)}</td><td style={{ ...td, color: riskColor(r.risk_level), fontWeight: 600 }}>{pct(r.avg_prob)}</td>
               {data.value_column && <td style={td}>{num(r.avg_value)}</td>}
               <td style={{ ...td, color: COLORS.ink }}>{r.action}</td><td style={td}>${r.unit_cost}</td><td style={td}>{pct(r.expected_retention_uplift, 0)}</td>
               <td style={td}>{num(r.expected_customers_saved)}</td><td style={{ ...td, fontWeight: 700, color: COLORS.blue }}>{num(r.value_saved)}</td><td style={td}><PriorityBadge p={r.priority} /></td>
             </tr>))}</tbody></table></div>
-        <div style={{ padding: '10px 16px', background: '#FFFBEB', borderTop: '1px solid #FDE68A', fontSize: 12, color: '#92400E' }}>{data.assumption_note}</div>
+        <div style={{ padding: '10px 16px', background: '#FBF6E6', borderTop: '1px solid #EBD79A', fontSize: 12, color: '#74490B' }}>
+          {data.assumption_note}
+          {data.value_estimated && ' This dataset has no CLV column: customer value and value tiers are estimated from spend (quartiles), not predicted.'}
+          {!data.value_column && ' This dataset has no value column: "value saved" counts expected customers saved.'}
+        </div>
       </Card>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
         <Card>
@@ -61,12 +65,12 @@ export default function RetentionPage() {
           </div>
           <button onClick={() => setOv({})} style={{ marginTop: 12, fontSize: 12, color: COLORS.blue, background: 'none', border: 'none', cursor: 'pointer' }}>Reset to base case</button>
         </Card>
-        <Card style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC' }}>
+        <Card style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#F8F7F2' }}>
           {sim ? (<>
             <div style={{ display: 'flex', gap: 40, alignItems: 'baseline' }}>
-              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 12, color: COLORS.slate }}>Base</div><div style={{ fontSize: 34, fontWeight: 800, color: '#94A3B8' }}>{pct(sim.base_prob)}</div></div>
+              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 12, color: COLORS.slate }}>Base</div><div style={{ fontSize: 34, fontWeight: 800, color: '#9AA19A' }}>{pct(sim.base_prob)}</div></div>
               <div style={{ fontSize: 24, color: COLORS.slate }}>→</div>
-              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 12, color: COLORS.slate }}>Scenario</div><div style={{ fontSize: 48, fontWeight: 800, color: riskColor(sim.new_prob >= 0.6 ? 'High' : sim.new_prob >= 0.3 ? 'Medium' : 'Low') }}>{pct(sim.new_prob)}</div></div>
+              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 12, color: COLORS.slate }}>Scenario</div><div style={{ fontSize: 48, fontWeight: 800, color: riskColor(riskLevel(sim.new_prob, riskBands)) }}>{pct(sim.new_prob)}</div></div>
             </div>
             <div style={{ fontSize: 14, fontWeight: 600, color: sim.delta < 0 ? COLORS.low : COLORS.high, marginTop: 8 }}>{sim.delta > 0 ? '+' : ''}{(sim.delta * 100).toFixed(1)} points</div>
             <div style={{ fontSize: 11, color: COLORS.slate, marginTop: 6 }}>model: {sim.model}</div>

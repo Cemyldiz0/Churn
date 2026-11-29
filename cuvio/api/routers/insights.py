@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 
-from ..schemas import InsightRequest
+from ...schemas.api import InsightRequest
 from ..services import InsightService
 from .deps import insights
 

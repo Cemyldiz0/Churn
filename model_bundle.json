@@ -1,0 +1,11 @@
+{
+  "repo": "Cemyldiz0/Churn",
+  "tag": "models-v1",
+  "asset": "cuvio-models-data_2025.tar.gz",
+  "paths": [
+    "artifacts/models/data_2025",
+    "data/processed/v2"
+  ],
+  "sha256": "88984204b954391862a1db47f3f366c54655a83e9edac20df1d5c6baa0addfa3",
+  "size": 37981055
+}

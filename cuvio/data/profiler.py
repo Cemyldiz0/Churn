@@ -14,7 +14,7 @@ from sklearn.feature_selection import mutual_info_classif
 
 from ..core.config import Settings
 from ..core.helpers import StatsHelper
-from ..core.schema import DatasetSchema
+from ..schemas import DatasetSchema
 
 
 @dataclass
@@ -22,6 +22,10 @@ class ProfileResult:
     overview: dict = field(default_factory=dict)
     feature_tests: pd.DataFrame = field(default_factory=pd.DataFrame)
     multicollinearity: list[tuple[str, str, float]] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return {"overview": self.overview, "feature_tests": self.feature_tests.to_dict(orient="records"),
+                "multicollinearity": self.multicollinearity}
 
     def strong_features(self, min_effect: float = 0.1) -> list[str]:
         if self.feature_tests.empty:

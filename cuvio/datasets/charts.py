@@ -16,13 +16,19 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from ..core.manifest import ColumnSpec, Manifest
-from ..nlp.layers import Ontology
+from ..core.constants import ColumnRoles
+from ..core.helpers import TextHelper
+from ..schemas import ColumnSpec, Manifest, Ontology
 
-TOP_K, MANY, OTHER = 15, 20, "Diğer"
+R = ColumnRoles
 
 
 class ChartBuilder:
+    TOP_K, MANY = 15, 20             # çok kategorili kolonda gösterilen kategori sayısı / "çok" sayılma sınırı
+    OTHER, EMPTY = "Diğer", "(boş)"
+    HISTOGRAM_BINS, HISTOGRAM_CLIP = 24, (0.005, 0.995)
+    NO_BREAKDOWN = (R.ID, R.TEXT, R.TARGET)
+
     def __init__(self, manifest: Manifest, ontology: Ontology | None = None) -> None:
         self.m = manifest
         self.ontology = ontology or Ontology()
@@ -50,15 +56,15 @@ class ChartBuilder:
                 "chart": "none", "data": None}
         s = df[c.name]
         try:
-            if c.role == "target":
+            if c.role == R.TARGET:
                 card.update(chart="target", data=self._category(s, y, with_rate=False))
-            elif c.role in ("binary", "categorical"):
+            elif c.role in (R.BINARY, R.CATEGORICAL):
                 card.update(chart="category", data=self._category(self._shorten(s, c), y))
-            elif c.role == "ordinal":
+            elif c.role == R.ORDINAL:
                 card.update(chart="ordinal", data=self._ordinal(s, y, c))
-            elif c.role == "numeric":
-                card.update(chart="numeric", data=self._numeric(s, y, c))
-            elif c.role == "date":
+            elif c.role == R.NUMERIC:
+                card.update(chart="numeric", data=self._numeric(s, y))
+            elif c.role == R.DATE:
                 card.update(chart="cohort", data=self._cohort(s, y))
         except Exception as e:                        # tek bir kolon tüm sayfayı düşürmesin
             card.update(chart="none", error=str(e)[:160])
@@ -66,21 +72,19 @@ class ChartBuilder:
 
     @staticmethod
     def _shorten(s: pd.Series, c: ColumnSpec) -> pd.Series:
-        if c.shorten_sep and s.dtype == object:
-            return s.astype(str).str.split(c.shorten_sep, regex=False).str[0].str.strip()
-        return s
+        return TextHelper.shorten(s, c.shorten_sep) if c.shorten_sep and s.dtype == object else s
 
-    @staticmethod
-    def _category(s: pd.Series, y: pd.Series, with_rate: bool = True) -> dict:
-        v = s.where(s.notna(), "(boş)").astype(str)
+    @classmethod
+    def _category(cls, s: pd.Series, y: pd.Series, with_rate: bool = True) -> dict:
+        v = s.where(s.notna(), cls.EMPTY).astype(str)
         counts = v.value_counts()
-        truncated = len(counts) > MANY
+        truncated = len(counts) > cls.MANY
         if truncated:
-            v = v.where(v.isin(counts.index[:TOP_K]), OTHER)
+            v = v.where(v.isin(counts.index[: cls.TOP_K]), cls.OTHER)
         g = pd.DataFrame({"v": v, "y": y}).groupby("v", observed=True)["y"].agg(["size", "mean"]).reset_index()
         g = g.sort_values("size", ascending=False)
         if truncated:                                 # "Diğer" her zaman sonda
-            g = pd.concat([g[g["v"] != OTHER], g[g["v"] == OTHER]])
+            g = pd.concat([g[g["v"] != cls.OTHER], g[g["v"] == cls.OTHER]])
         return {"truncated": truncated, "n_categories": int(len(counts)),
                 "bars": [{"label": r.v, "count": int(r.size), **({"rate": round(float(r.mean), 4)} if with_rate else {})}
                          for r in g.itertuples()]}
@@ -95,13 +99,13 @@ class ChartBuilder:
         return {"bars": [{"label": f"Seviye {idx[r.v]}" if c.standardized else (str(int(r.v)) if float(r.v).is_integer() else f"{r.v:g}"),
                           "count": int(r.size), "rate": round(float(r.mean), 4)} for r in g.itertuples()]}
 
-    @staticmethod
-    def _numeric(s: pd.Series, y: pd.Series, c: ColumnSpec) -> dict:
-        x = pd.to_numeric(s.astype(str).str.replace(",", ".", regex=False), errors="coerce") if s.dtype == object else s.astype(float)
+    @classmethod
+    def _numeric(cls, s: pd.Series, y: pd.Series) -> dict:
+        x = TextHelper.to_number(s) if s.dtype == object else s.astype(float)
         m = x.notna()
         x, yy = x[m], y[m]
-        lo, hi = x.quantile(0.005), x.quantile(0.995)
-        edges = np.histogram_bin_edges(x.clip(lo, hi), bins=min(24, max(4, x.nunique())))
+        lo, hi = (x.quantile(q) for q in cls.HISTOGRAM_CLIP)
+        edges = np.histogram_bin_edges(x.clip(lo, hi), bins=min(cls.HISTOGRAM_BINS, max(4, x.nunique())))
         pos, _ = np.histogram(x[yy == 1].clip(lo, hi), bins=edges)
         neg, _ = np.histogram(x[yy == 0].clip(lo, hi), bins=edges)
         hist = [{"x0": float(edges[i]), "x1": float(edges[i + 1]), "churned": int(pos[i]), "retained": int(neg[i])} for i in range(len(pos))]
@@ -119,33 +123,32 @@ class ChartBuilder:
                 "range": [str(d.min().date()), str(d.max().date())]}
 
 
-def segment_breakdown(df: pd.DataFrame, manifest: Manifest, by: str, proba: np.ndarray | None = None) -> dict:
-    """Kullanıcının seçtiği kolona göre segment kırılımı: müşteri sayısı, churn oranı, taban orana göre lift."""
-    c = manifest.col(by)
-    if c.role in ("id", "text", "target"):
-        raise ValueError(f"'{by}' ({c.role}) kırılım için uygun değil")
-    t = manifest.target
-    y = (df[t["column"]] == t["positive"]).astype(int)
-    s = ChartBuilder._shorten(df[by], c)
-    if c.role == "date":
-        key = pd.to_datetime(s, errors="coerce").dt.to_period("Q").astype(str)
-    elif c.role == "numeric" or (pd.api.types.is_numeric_dtype(s) and s.nunique() > MANY):
-        x = pd.to_numeric(s.astype(str).str.replace(",", ".", regex=False), errors="coerce") if s.dtype == object else s
-        key = pd.qcut(x, 5, duplicates="drop").astype(str)
-    else:
-        key = s.where(s.notna(), "(boş)").astype(str)
-        top = key.value_counts().index[:TOP_K]
-        key = key.where(key.isin(top), OTHER)
-    d = pd.DataFrame({"k": key, "y": y})
-    if proba is not None:
-        d["p"] = proba
-    base = float(y.mean())
-    rows = []
-    for k, g in d.groupby("k", observed=True, sort=False):
-        r = {"segment": k, "customers": int(len(g)), "share": round(len(g) / len(d), 4), "churn_rate": round(float(g["y"].mean()), 4),
-             "lift": round(float(g["y"].mean()) / base, 3) if base else None}
+    # ── serbest kırılım ────────────────────────────────────────────────────
+    def breakdown(self, df: pd.DataFrame, by: str, proba: np.ndarray | None = None) -> dict:
+        """Kullanıcının seçtiği kolona göre segment kırılımı: müşteri sayısı, churn oranı, taban orana göre lift."""
+        c = self.m.col(by)
+        if c.role in self.NO_BREAKDOWN:
+            raise ValueError(f"'{by}' ({c.role}) kırılım için uygun değil")
+        t = self.m.target
+        y = (df[t["column"]] == t["positive"]).astype(int)
+        s = self._shorten(df[by], c)
+        if c.role == R.DATE:
+            key = pd.to_datetime(s, errors="coerce").dt.to_period("Q").astype(str)
+        elif c.role == R.NUMERIC or (pd.api.types.is_numeric_dtype(s) and s.nunique() > self.MANY):
+            key = pd.qcut(TextHelper.to_number(s) if s.dtype == object else s, 5, duplicates="drop").astype(str)
+        else:
+            key = s.where(s.notna(), self.EMPTY).astype(str)
+            key = key.where(key.isin(key.value_counts().index[: self.TOP_K]), self.OTHER)
+        d = pd.DataFrame({"k": key, "y": y})
         if proba is not None:
-            r["avg_prob"] = round(float(g["p"].mean()), 4)
-        rows.append(r)
-    return {"by": by, "label": c.label, "role": c.role, "base_rate": base,
-            "segments": sorted(rows, key=lambda r: -r["churn_rate"])}
+            d["p"] = proba
+        base = float(y.mean())
+        rows = []
+        for k, g in d.groupby("k", observed=True, sort=False):
+            r = {"segment": k, "customers": int(len(g)), "share": round(len(g) / len(d), 4), "churn_rate": round(float(g["y"].mean()), 4),
+                 "lift": round(float(g["y"].mean()) / base, 3) if base else None}
+            if proba is not None:
+                r["avg_prob"] = round(float(g["p"].mean()), 4)
+            rows.append(r)
+        return {"by": by, "label": c.label, "role": c.role, "base_rate": base,
+                "segments": sorted(rows, key=lambda r: -r["churn_rate"])}

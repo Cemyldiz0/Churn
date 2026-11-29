@@ -13,8 +13,9 @@ import numpy as np
 import pandas as pd
 
 from ..core.config import Settings
+from ..core.constants import Roles
 from ..core.helpers import JsonIO, StatsHelper, TextHelper
-from ..core.schema import DatasetSchema
+from ..schemas import DatasetSchema
 
 
 @dataclass
@@ -70,7 +71,7 @@ class DataCleaner:
         if s.auto_detect:
             for c in df.select_dtypes("float").columns:
                 # monetary ve data_usage sürekli ölçülerdir; az seviyeli görünseler bile ordinal yapılmaz
-                if c == s.target or c in self.report.dropped_columns or c in (s.col("monetary"), s.col("data_usage")):
+                if c == s.target or c in self.report.dropped_columns or c in (s.col(Roles.MONETARY), s.col(Roles.DATA_USAGE)):
                     continue
                 lv = StatsHelper.equally_spaced_levels(df[c], self.settings.ordinal_min_levels,
                                                        self.settings.ordinal_max_levels, self.settings.ordinal_spacing_tolerance)
@@ -99,7 +100,7 @@ class DataCleaner:
 
         for c in s.numeric_text:
             if c in out:
-                out[c] = pd.to_numeric(out[c].astype(str).str.replace(",", ".", regex=False).str.strip(), errors="coerce")                     if out[c].dtype == object else out[c]
+                out[c] = TextHelper.to_number(out[c]) if out[c].dtype == object else out[c]
 
         if not already_clean:
             for c, pos in s.binary_text.items():
@@ -158,7 +159,7 @@ class DataCleaner:
         n_unique = int(df[id_col].nunique())
         unique_ratio = n_unique / len(df)
         info = {"column": id_col, "n_unique": n_unique, "unique_ratio": round(unique_ratio, 4), "keep": True}
-        if unique_ratio < 0.999:
+        if unique_ratio < self.settings.id_key_unique_ratio:
             # mükerrer ID'ler aynı müşteri mi? statik görünen kolonlar tutarlı mı?
             static = [c for c in df.columns if c != id_col and df[c].dtype == object][:5]
             dup = df[df[id_col].duplicated(keep=False)]

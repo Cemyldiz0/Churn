@@ -13,7 +13,8 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from ..core.schema import DatasetSchema, Roles
+from ..core.constants import Roles
+from ..schemas import DatasetSchema
 from .profiler import ProfileResult
 
 sns.set_theme(style="whitegrid", font_scale=0.9)

@@ -21,14 +21,14 @@ export default function RadarChart({ axes, series, height = 300, levels = 4 }) {
               {Array.from({ length: levels }, (_, l) => {
                 const v = ((l + 1) / levels) * 100;
                 const pts = axes.map((_, i) => pt(i, v));
-                return <LinePath key={l} data={pts} x={d => d.x} y={d => d.y} curve={curveLinearClosed} stroke="#E2E8F0" fill="none" />;
+                return <LinePath key={l} data={pts} x={d => d.x} y={d => d.y} curve={curveLinearClosed} stroke="#E3E1D9" fill="none" />;
               })}
               {axes.map((a, i) => {
                 const end = pt(i, 100), lab = pt(i, 118);
                 return (
                   <Group key={a}>
-                    <Line from={{ x: 0, y: 0 }} to={end} stroke="#E2E8F0" />
-                    <Text x={lab.x} y={lab.y} textAnchor="middle" verticalAnchor="middle" style={{ fontSize: 11, fill: '#475569' }}>{a}</Text>
+                    <Line from={{ x: 0, y: 0 }} to={end} stroke="#E3E1D9" />
+                    <Text x={lab.x} y={lab.y} textAnchor="middle" verticalAnchor="middle" style={{ fontSize: 11, fill: '#545C56' }}>{a}</Text>
                   </Group>
                 );
               })}

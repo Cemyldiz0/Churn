@@ -10,6 +10,9 @@ import os
 import time
 from pathlib import Path
 
+from ..core.constants import Env
+from ..core.helpers import EnvHelper
+
 try:
     import anthropic
 except ImportError:
@@ -19,23 +22,16 @@ from .prompts import HEADERS, SCOPE_TASK, SYSTEM
 
 
 class InsightEngine:
-    MODEL = os.getenv("CUVIO_LLM_MODEL", "claude-opus-5-5")
+    MODEL = EnvHelper.get(Env.LLM_MODEL)
     CACHE_TTL = 3600
+    MAX_TOKENS = 2000
 
     def __init__(self, env_file: Path | str | None = None) -> None:
-        self._load_env(env_file)
-        self.api_key = os.getenv("ANTHROPIC_API_KEY")
+        EnvHelper.load_dotenv(env_file)
+        self.api_key = os.getenv(Env.API_KEY)
         self.client = anthropic.Anthropic() if (anthropic and self.api_key) else None
         self._cache: dict[str, tuple[float, dict]] = {}
         self.last_error: str | None = None
-
-    @staticmethod
-    def _load_env(env_file: Path | str | None) -> None:
-        p = Path(env_file) if env_file else Path.cwd() / ".env"
-        if p.exists():
-            for line in p.read_text(encoding="utf-8").splitlines():
-                if "=" in line and not line.strip().startswith("#"):
-                    k, v = line.split("=", 1); os.environ.setdefault(k.strip(), v.strip())
 
     @property
     def available(self) -> bool:
@@ -69,11 +65,11 @@ class InsightEngine:
         try:
             try:
                 resp = self.client.beta.messages.create(
-                    model=self.MODEL, max_tokens=2000, system=SYSTEM, output_config={"effort": "low"},
+                    model=self.MODEL, max_tokens=self.MAX_TOKENS, system=SYSTEM, output_config={"effort": "low"},
                     betas=["server-side-fallback-2026-07-01"], fallbacks="default",
                     messages=[{"role": "user", "content": user}])
             except TypeError:
-                resp = self.client.messages.create(model=self.MODEL, max_tokens=2000, system=SYSTEM,
+                resp = self.client.messages.create(model=self.MODEL, max_tokens=self.MAX_TOKENS, system=SYSTEM,
                                                    output_config={"effort": "low"}, messages=[{"role": "user", "content": user}])
         except anthropic.AuthenticationError:
             self.last_error = "auth: invalid API key"; return None

@@ -23,11 +23,11 @@ export default function DynamicForm({ fields, values, onChange, hideDerived = tr
     <>
       {groups.map(g => (
         <div key={g} style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: .6, margin: '0 0 10px' }}>{g}</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#9AA19A', textTransform: 'uppercase', letterSpacing: .6, margin: '0 0 10px' }}>{g}</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
             {visible.filter(f => f.group === g).map(f => (
               <div key={f.name} style={f.kind === 'numeric' ? { gridColumn: '1/-1' } : null}>
-                <label style={label} title={f.name}>{f.display}{f.role ? <span style={{ color: '#CBD5E1', fontWeight: 400 }}> · {f.role}</span> : null}</label>
+                <label style={label} title={f.name}>{f.display}{f.role ? <span style={{ color: '#CFD3CB', fontWeight: 400 }}> · {f.role}</span> : null}</label>
                 <Field f={f} value={values[f.name]} onChange={onChange} />
               </div>
             ))}

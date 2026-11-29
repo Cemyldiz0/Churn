@@ -6,60 +6,21 @@ NLP katmanları – kolon adını (ve örnek değerleri) ontolojideki kavramlarl
   3. LLMResolver                 : belirsiz kalan kolonlar için Claude; yapılandırılmış (JSON şema) çıktı
 
 Hepsi aynı şeyi döndürür: kavram + güven (0-1) + kaynak. Gizlilik: LLM'e ham satır gitmez; yalnızca
-kolon adı, tip özeti ve MASKELENMİŞ birkaç örnek değer gider (mask_value).
+kolon adı, tip özeti ve MASKELENMİŞ birkaç örnek değer gider (LLMResolver.card).
 """
 from __future__ import annotations
 
 import json
 import os
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from ..core.helpers import JsonIO
-from .profile import fold, key, words
-
-EMBEDDING_MODEL = os.getenv("CUVIO_EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
-
-
-@dataclass
-class Concept:
-    id: str
-    family: str
-    kind: str
-    en: str
-    tr: str
-    description: str
-    synonyms: list[str]
-    derived: bool = False
-    pipeline: bool = False
-    action: bool = False
-
-
-class Ontology:
-    def __init__(self, path: Path | str | None = None) -> None:
-        blob = JsonIO.read(path or Path(__file__).with_name("ontology.json"))
-        self.families: dict[str, str] = blob["families"]
-        self.concepts: dict[str, Concept] = {c["id"]: Concept(**c) for c in blob["concepts"]}
-
-    def ids(self) -> list[str]:
-        return list(self.concepts)
-
-    def get(self, cid: str | None) -> Concept | None:
-        return self.concepts.get(cid) if cid else None
-
-    def phrases(self, c: Concept) -> list[str]:
-        """Bir kavramı temsil eden tüm ifadeler (TR ifadelerin ASCII'ye indirgenmiş hali dahil)."""
-        base = [c.en, c.tr, *c.synonyms]
-        out = {p.lower() for p in base} | {fold(p).lower() for p in base}
-        return sorted(out)
-
-    def to_public(self) -> dict:
-        return {"families": self.families,
-                "concepts": [{"id": c.id, "family": c.family, "kind": c.kind, "en": c.en, "tr": c.tr, "description": c.description,
-                              "derived": c.derived, "pipeline": c.pipeline} for c in self.concepts.values()]}
+from ..core.config import Settings
+from ..core.constants import ColumnRoles, Env, Sources
+from ..core.helpers import EnvHelper, TextHelper
+from ..schemas import Ontology
 
 
 @dataclass
@@ -73,24 +34,28 @@ class Match:
 
 # ── 1. sözlük eşleşmesi ────────────────────────────────────────────────────
 class LexicalMatcher:
-    def __init__(self, ontology: Ontology) -> None:
+    def __init__(self, ontology: Ontology, settings: Settings | None = None) -> None:
+        self.score = (settings or Settings()).lexical_score
         self.index: dict[str, str] = {}
         for c in ontology.concepts.values():
             for p in ontology.phrases(c):
-                self.index.setdefault(key(p), c.id)
+                self.index.setdefault(TextHelper.key(p), c.id)
 
     def match(self, column: str) -> Match | None:
-        cid = self.index.get(key(column))
-        return Match(cid, 0.97, "rule") if cid else None
+        cid = self.index.get(TextHelper.key(column))
+        return Match(cid, self.score, Sources.RULE) if cid else None
 
 
 # ── 2. embedding ───────────────────────────────────────────────────────────
 class EmbeddingMatcher:
     """Kavram ifadeleri bir kez gömülür; kolon metni en yakın ifadeyle karşılaştırılır."""
     _model = None
+    error: str | None = None
+    EXAMPLES_PER_COLUMN, EXAMPLE_CHARS = 4, 30
 
-    def __init__(self, ontology: Ontology) -> None:
+    def __init__(self, ontology: Ontology, settings: Settings | None = None) -> None:
         self.ontology = ontology
+        self.settings = settings or Settings()
         self.available = self._load()
         if not self.available:
             return
@@ -112,7 +77,7 @@ class EmbeddingMatcher:
                 warnings.filterwarnings("ignore", module="huggingface_hub")
                 logging.getLogger("sentence_transformers").setLevel(logging.ERROR)
                 from sentence_transformers import SentenceTransformer
-                cls._model = SentenceTransformer(EMBEDDING_MODEL)
+                cls._model = SentenceTransformer(EnvHelper.get(Env.EMBEDDING_MODEL))
             except Exception as e:                    # paket yok / model indirilemedi -> katman devre dışı
                 cls._model = False
                 cls.error = str(e)[:200]
@@ -124,12 +89,14 @@ class EmbeddingMatcher:
     def match_many(self, columns: list[str], examples: dict[str, list] | None = None) -> dict[str, Match]:
         if not self.available or not columns:
             return {}
+        words = TextHelper.words
         names = self._encode([words(c) or c for c in columns])
         sims = names @ self._emb.T                                   # kolon × ifade
         ctx = None
         if examples:
             # kategorik kolonlarda örnek değerler de bağlam verir ("Tarife: Youth 15GB, Basic 5GB")
-            ctx = self._encode([f"{words(c)}: {', '.join(str(v)[:30] for v in examples.get(c, [])[:4])}" for c in columns]) @ self._desc.T
+            sample = lambda c: ", ".join(str(v)[: self.EXAMPLE_CHARS] for v in examples.get(c, [])[: self.EXAMPLES_PER_COLUMN])
+            ctx = self._encode([f"{words(c)}: {sample(c)}" for c in columns]) @ self._desc.T
         out = {}
         for i, c in enumerate(columns):
             best: dict[str, float] = {}
@@ -137,37 +104,17 @@ class EmbeddingMatcher:
                 if s > best.get(cid, -1): best[cid] = float(s)
             if ctx is not None and examples.get(c):
                 for cid, s in zip(self._desc_ids, ctx[i]):
-                    best[cid] = max(best[cid], float(s) - 0.08)       # açıklama eşleşmesi ad eşleşmesinden zayıf kanıt
+                    best[cid] = max(best[cid], float(s) - self.settings.embedding_context_penalty)
             ranked = sorted(best.items(), key=lambda kv: -kv[1])
-            out[c] = Match(ranked[0][0], round(ranked[0][1], 3), "embedding", ranked[1][0], round(ranked[0][1] - ranked[1][1], 3))
+            out[c] = Match(ranked[0][0], round(ranked[0][1], 3), Sources.EMBEDDING, ranked[1][0], round(ranked[0][1] - ranked[1][1], 3))
         return out
-
-
-# ── gizlilik ───────────────────────────────────────────────────────────────
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-
-
-def mask_value(v) -> str:
-    """Örnek değeri LLM'e göndermeden önce maskeler: e-posta ve rakam dizileri gizlenir, uzun metin kesilir."""
-    s = _EMAIL.sub("<email>", str(v))
-    s = re.sub(r"\d{5,}", lambda m: "#" * len(m.group()), s)          # telefon / kimlik / kart benzeri uzun sayılar
-    return s[:40]
-
-
-def column_card(profile: dict, id_like: bool = False) -> dict:
-    """LLM'e giden kolon özeti. Kimlik benzeri kolonlarda örnek değer hiç gönderilmez."""
-    card = {"name": profile["name"], "dtype": profile["dtype"], "n_unique": profile["n_unique"],
-            "hints": sorted(k for k, v in profile.get("hints", {}).items() if v is True)}
-    if "numeric" in profile:
-        card["range"] = [round(profile["numeric"]["min"], 3), round(profile["numeric"]["max"], 3)]
-    if not id_like and profile["dtype"] == "object":
-        card["examples"] = [mask_value(v) for v in profile.get("examples", [])[:4]]
-    return card
 
 
 # ── 3. LLM ─────────────────────────────────────────────────────────────────
 class LLMResolver:
-    MODEL = os.getenv("CUVIO_LLM_MODEL", "claude-opus-5-5")
+    MODEL = EnvHelper.get(Env.LLM_MODEL)
+    MAX_TOKENS = 16000
+    CARD_EXAMPLES = 4
     SYSTEM = (
         "You label the columns of a customer-churn dataset for an automated ML pipeline. "
         "Column names may be in Turkish or English, abbreviated, or cryptic. "
@@ -184,9 +131,8 @@ class LLMResolver:
         self.client = None
         try:
             import anthropic
-            from ..insights.llm_engine import InsightEngine
-            InsightEngine._load_env(env_file)
-            if os.getenv("ANTHROPIC_API_KEY") and os.getenv("CUVIO_DISABLE_LLM") != "1":
+            EnvHelper.load_dotenv(env_file)
+            if os.getenv(Env.API_KEY) and os.getenv(Env.DISABLE_LLM) != "1":
                 self.client = anthropic.Anthropic()
             self._anthropic = anthropic
         except ImportError:
@@ -196,10 +142,21 @@ class LLMResolver:
     def available(self) -> bool:
         return self.client is not None
 
+    @classmethod
+    def card(cls, profile: dict, id_like: bool = False) -> dict:
+        """LLM'e giden kolon özeti. Kimlik benzeri kolonlarda örnek değer hiç gönderilmez; diğerlerinde maskelenir."""
+        card = {"name": profile["name"], "dtype": profile["dtype"], "n_unique": profile["n_unique"],
+                "hints": sorted(k for k, v in profile.get("hints", {}).items() if v is True)}
+        if "numeric" in profile:
+            card["range"] = [round(profile["numeric"]["min"], 3), round(profile["numeric"]["max"], 3)]
+        if not id_like and profile["dtype"] == "object":
+            card["examples"] = [TextHelper.mask(v) for v in profile.get("examples", [])[: cls.CARD_EXAMPLES]]
+        return card
+
     def _schema(self, want_target: bool) -> dict:
         col = {"type": "object", "additionalProperties": False, "required": ["name", "role", "concept", "confidence", "reason"],
                "properties": {"name": {"type": "string"},
-                              "role": {"type": "string", "enum": ["target", "id", "leakage", "date", "binary", "categorical", "ordinal", "numeric", "text", "ignore"]},
+                              "role": {"type": "string", "enum": list(ColumnRoles.ALL)},
                               "concept": {"anyOf": [{"type": "string", "enum": self.ontology.ids()}, {"type": "null"}]},
                               "confidence": {"type": "number"}, "reason": {"type": "string"}}}
         props = {"columns": {"type": "array", "items": col}}
@@ -218,7 +175,7 @@ class LLMResolver:
                 f"Columns to label, with the pipeline's current guess:\n"
                 + "\n".join(json.dumps({**c, "current_guess": guesses.get(c["name"], {})}, ensure_ascii=False) for c in cards)
                 + ("\n\nAlso return target_column: the column that is the churn label, or null if none is." if want_target else ""))
-        kw = dict(model=self.MODEL, max_tokens=16000, system=self.SYSTEM, messages=[{"role": "user", "content": user}],
+        kw = dict(model=self.MODEL, max_tokens=self.MAX_TOKENS, system=self.SYSTEM, messages=[{"role": "user", "content": user}],
                   output_config={"effort": "low", "format": {"type": "json_schema", "schema": self._schema(want_target)}})
         a = self._anthropic
         try:

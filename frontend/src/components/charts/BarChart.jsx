@@ -24,10 +24,10 @@ export function HBarChart({ data, height, labelWidth = 170, valueFormat = v => v
             {data.map(d => (
               <Group key={d.label}>
                 <Bar x={0} y={y(d.label)} width={x(d.value)} height={y.bandwidth()} fill={d.color || COLORS.purple} rx={3} />
-                <Text x={x(d.value) + 4} y={y(d.label) + y.bandwidth() / 2} verticalAnchor="middle" style={{ fontSize: 10, fill: '#475569' }}>{valueFormat(d.value)}</Text>
+                <Text x={x(d.value) + 4} y={y(d.label) + y.bandwidth() / 2} verticalAnchor="middle" style={{ fontSize: 10, fill: '#545C56' }}>{valueFormat(d.value)}</Text>
               </Group>
             ))}
-            <AxisLeft scale={y} hideTicks {...leftAxisStyle} tickLabelProps={() => ({ fill: '#475569', fontSize: 11, textAnchor: 'end', dx: -6, dy: 3 })} />
+            <AxisLeft scale={y} hideTicks {...leftAxisStyle} tickLabelProps={() => ({ fill: '#545C56', fontSize: 11, textAnchor: 'end', dx: -6, dy: 3 })} />
             <AxisBottom top={ih} scale={x} numTicks={4} {...axisStyle} />
           </Group>
         </svg>
@@ -50,7 +50,7 @@ export function VBarChart({ data, height = 240, valueFormat = v => v.toFixed(3) 
             <GridRows scale={y} width={iw} {...gridStyle} />
             {data.map(d => <Bar key={d.label} x={x(d.label)} y={y(d.value)} width={x.bandwidth()} height={ih - y(d.value)} fill={d.color || COLORS.blue} rx={3} />)}
             <AxisLeft scale={y} numTicks={4} tickFormat={valueFormat} {...leftAxisStyle} />
-            <AxisBottom top={ih} scale={x} {...axisStyle} tickLabelProps={() => ({ fill: '#64748B', fontSize: 10, textAnchor: 'end', angle: -25, dx: -2, dy: -2 })} />
+            <AxisBottom top={ih} scale={x} {...axisStyle} tickLabelProps={() => ({ fill: '#6F776F', fontSize: 10, textAnchor: 'end', angle: -25, dx: -2, dy: -2 })} />
           </Group>
         </svg>
       );

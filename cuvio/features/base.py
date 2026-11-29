@@ -13,12 +13,14 @@ tier sıralaması...) öğrenir ve state sözlüğünde saklar.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
-from typing import Callable
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import pandas as pd
 
-from ..core.schema import DatasetSchema
+from ..core.config import Settings
+from ..core.constants import FeatureKinds
+from ..schemas import DatasetSchema
 
 
 @dataclass
@@ -26,15 +28,17 @@ class FeatureSpec:
     name: str
     requires: list[str]                       # anlamsal roller (Roles.*)
     fn: Callable[[pd.DataFrame, "FeatureGroup"], pd.Series]
-    kind: str = "numeric"                     # numeric | categorical | binary | action
+    kind: str = FeatureKinds.NUMERIC          # FeatureKinds: numeric | categorical | binary | action
     description: str = ""
+    dimension: bool = False                   # raporlarda kırılım boyutu olarak kullanılabilir (segment bazlı SHAP vb.)
 
 
 class FeatureGroup(ABC):
     name: str = "group"
 
-    def __init__(self, schema: DatasetSchema) -> None:
+    def __init__(self, schema: DatasetSchema, settings: Settings | None = None) -> None:
         self.schema = schema
+        self.settings = settings or Settings()
         self.state: dict = {}
         self.produced: list[str] = []
         self.skipped: dict[str, list[str]] = {}
@@ -60,6 +64,9 @@ class FeatureGroup(ABC):
 
     def kinds(self) -> dict[str, str]:
         return {s.name: s.kind for s in self.specs()}
+
+    def dimensions(self) -> list[str]:
+        return [s.name for s in self.specs() if s.dimension]
 
     # kısayollar
     def col(self, role: str) -> str:

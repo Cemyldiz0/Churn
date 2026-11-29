@@ -5,7 +5,7 @@ Jenerik oranlar: kavramları mevcut olan HER veri setine uygulanır (telco'ya ö
 """
 from __future__ import annotations
 
-from ...core.schema import Roles
+from ...core.constants import Derived, FeatureKinds, Roles
 from ..base import FeatureGroup, FeatureSpec
 
 
@@ -14,8 +14,8 @@ class RatioFeatures(FeatureGroup):
 
     def specs(self) -> list[FeatureSpec]:
         return [
-            FeatureSpec("spend_per_tenure", [Roles.TOTAL_SPEND, Roles.TENURE], self._per_tenure, "numeric", "Toplam harcama / kıdem"),
-            FeatureSpec("spend_trend", [Roles.MONETARY, Roles.TOTAL_SPEND, Roles.TENURE], self._trend, "numeric", "Güncel harcama − geçmiş ortalama"),
+            FeatureSpec(Derived.SPEND_PER_TENURE, [Roles.TOTAL_SPEND, Roles.TENURE], self._per_tenure, FeatureKinds.NUMERIC, "Toplam harcama / kıdem"),
+            FeatureSpec(Derived.SPEND_TREND, [Roles.MONETARY, Roles.TOTAL_SPEND, Roles.TENURE], self._trend, FeatureKinds.NUMERIC, "Güncel harcama − geçmiş ortalama"),
         ]
 
     @staticmethod

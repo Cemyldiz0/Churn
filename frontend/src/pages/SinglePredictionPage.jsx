@@ -28,7 +28,7 @@ export default function SinglePredictionPage() {
 
   return (
     <div>
-      <PageHeader title="Single customer prediction" subtitle={`Form generated from the ${schema.data.dataset} schema (${fields.length} inputs); missing values fall back to training medians`}
+      <PageHeader title="Score a customer" subtitle={`Form generated from the ${schema.data.dataset} schema (${fields.length} inputs); missing values fall back to training medians`}
         right={<select value={model} onChange={e => setModel(e.target.value)} style={{ ...input, width: 240 }}>
           <option value="">Active model ({settings?.active_model})</option>
           {models.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
@@ -42,14 +42,14 @@ export default function SinglePredictionPage() {
         <div>
           {error && <ErrorBox error={error} />}
           {!result && !error && (
-            <div style={{ background: '#F8FAFC', borderRadius: 12, padding: 40, border: '1px dashed #CBD5E1', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94A3B8' }}>
+            <div style={{ background: '#F8F7F2', borderRadius: 12, padding: 40, border: '1px dashed #CFD3CB', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#9AA19A' }}>
               <Brain size={48} strokeWidth={1.5} /><p style={{ marginTop: 12, fontSize: 14 }}>Fill the form and click Predict</p>
             </div>
           )}
           {result && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <Card style={{ textAlign: 'center' }}>
-                <ChurnGauge value={result.churn_prob} />
+                <ChurnGauge value={result.churn_prob} level={result.risk_level} />
                 <div style={{ marginTop: 8, display: 'flex', justifyContent: 'center', gap: 8, alignItems: 'center' }}>
                   <RiskBadge risk={result.risk_level} /><span style={{ fontSize: 11, color: COLORS.slate }}>{result.flagged ? `flagged (≥ ${result.threshold})` : `below threshold ${result.threshold}`} · {result.model_label}</span>
                 </div>
@@ -58,13 +58,13 @@ export default function SinglePredictionPage() {
                 <h4 style={{ fontSize: 13, fontWeight: 600, color: COLORS.ink, margin: '0 0 12px' }}>Why this score? (base {(result.base_value * 100).toFixed(0)}%)</h4>
                 <ShapBars items={result.shap_top} /><Legend />
               </Card>
-              <div style={{ background: '#FFFBEB', borderRadius: 12, padding: 16, border: '1px solid #FDE68A' }}>
+              <div style={{ background: '#FBF6E6', borderRadius: 12, padding: 16, border: '1px solid #EBD79A' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: '#92400E' }}><Target size={16} color="#D97706" />Recommended action</span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: '#74490B' }}><Target size={16} color="#A8700F" />Recommended action</span>
                   <PriorityBadge p={result.recommendation.priority} />
                 </div>
-                <p style={{ fontSize: 13, color: '#78350F', margin: 0, lineHeight: 1.5 }}>{result.recommendation.action}</p>
-                <p style={{ fontSize: 11, color: '#A16207', margin: '8px 0 0' }}>Segment {result.recommendation.matched_segment} · unit cost ${result.recommendation.cost} · expected uplift {(result.recommendation.expected_retention_uplift * 100).toFixed(0)}% (assumption)</p>
+                <p style={{ fontSize: 13, color: '#5F3C0A', margin: 0, lineHeight: 1.5 }}>{result.recommendation.action}</p>
+                <p style={{ fontSize: 11, color: '#8C6410', margin: '8px 0 0' }}>{result.segment ? `Segment ${result.segment} · ` : ''}unit cost ${result.recommendation.cost} · expected uplift {(result.recommendation.expected_retention_uplift * 100).toFixed(0)}% (assumption)</p>
               </div>
               <InsightCard scope="customer" model={result.model} payload={{ ...result, customer }} title="Explain to the representative" compact />
             </div>

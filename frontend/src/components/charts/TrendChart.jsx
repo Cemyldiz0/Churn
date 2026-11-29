@@ -44,7 +44,7 @@ export default function TrendChart({ data, xKey, series, yDomain, yFormat = v =>
               {series.map(s => (
                 <LinePath key={s.key} data={data} x={d => x(d[xKey])} y={d => y(d[s.key])} curve={curveMonotoneX} stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? '5 3' : undefined} />
               ))}
-              {tooltipOpen && tooltipData && <Line from={{ x: x(tooltipData[xKey]), y: 0 }} to={{ x: x(tooltipData[xKey]), y: ih }} stroke="#94A3B8" strokeDasharray="3 3" />}
+              {tooltipOpen && tooltipData && <Line from={{ x: x(tooltipData[xKey]), y: 0 }} to={{ x: x(tooltipData[xKey]), y: ih }} stroke="#9AA19A" strokeDasharray="3 3" />}
               <AxisLeft scale={y} numTicks={5} tickFormat={yFormat} {...leftAxisStyle} />
               <AxisBottom top={ih} scale={x} tickValues={data.map(d => d[xKey]).filter((_, i) => i % tickEvery === 0)} {...axisStyle} />
               <Bar x={0} y={0} width={iw} height={ih} fill="transparent" onMouseMove={onMove} onMouseLeave={hideTooltip} />

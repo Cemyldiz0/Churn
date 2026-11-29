@@ -3,9 +3,8 @@ import { CheckCircle } from 'lucide-react';
 import { api, useApi } from '../api';
 import { Card, ErrorBox, Loading, PageHeader, Tabs } from '../components/ui';
 import { LineChart } from '../components/charts';
+import { EXPERIMENT_LABELS as EXP_LABEL } from '../constants';
 import { COLORS, h3, num, pct, td, th } from '../theme';
-
-const EXP_LABEL = { core: 'Core (no derived value columns)', with_derived: 'Core + derived columns', behavioral: 'Behavioural (no spending)' };
 
 export default function ModelPerformancePage() {
   const { data, error, loading } = useApi(() => api.metrics(), []);
@@ -21,22 +20,22 @@ export default function ModelPerformancePage() {
 
   return (
     <div>
-      <PageHeader title="Model performance" subtitle={`${data.dataset} · ${data.n_train} train / ${data.n_test} held-out test · ${data.cv_folds}-fold stratified CV · ${data.generated_at}${data.compare ? '' : ' · production algorithm only (run --compare for the full benchmark)'}`} />
+      <PageHeader title="Model quality" subtitle={`${data.dataset} · ${data.n_train} train / ${data.n_test} held-out test · ${data.cv_folds}-fold stratified CV · ${data.generated_at}${data.compare ? '' : ' · production algorithm only (run --compare for the full benchmark)'}`} />
       <Card style={{ padding: 0, overflow: 'hidden', marginBottom: 20 }}>
         <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <h3 style={{ ...h3, margin: 0 }}>Experiment comparison · {e.n_features} features</h3><Tabs options={exps} value={curExp} onChange={setExp} />
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead><tr style={{ background: '#F8FAFC' }}>{['Model', 'CV ROC-AUC', 'CV PR-AUC', 'CV F1', 'Test ROC-AUC', 'Test F1', 'Test recall', 'Precision@20%', 'Recall@20%', 'Fit (s)'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <thead><tr style={{ background: '#F8F7F2' }}>{['Model', 'CV ROC-AUC', 'CV PR-AUC', 'CV F1', 'Test ROC-AUC', 'Test F1', 'Test recall', 'Precision@20%', 'Recall@20%', 'Fit (s)'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{models.map(([name, m], i) => (
-            <tr key={name} style={{ borderBottom: '1px solid #F1F5F9', background: i === 0 ? '#EFF6FF' : 'transparent' }}>
+            <tr key={name} style={{ borderBottom: '1px solid #F0EEE7', background: i === 0 ? '#E8F1F4' : 'transparent' }}>
               <td style={{ ...td, fontWeight: i === 0 ? 700 : 500, color: COLORS.ink }}>{i === 0 && <CheckCircle size={13} color={COLORS.blue} style={{ marginRight: 6, verticalAlign: -2 }} />}{name}</td>
-              <td style={td}>{m.cv.roc_auc.mean.toFixed(4)} <span style={{ color: '#94A3B8', fontSize: 11 }}>±{m.cv.roc_auc.std.toFixed(4)}</span></td>
+              <td style={td}>{m.cv.roc_auc.mean.toFixed(4)} <span style={{ color: '#9AA19A', fontSize: 11 }}>±{m.cv.roc_auc.std.toFixed(4)}</span></td>
               <td style={td}>{m.cv.pr_auc.mean.toFixed(4)}</td><td style={td}>{m.cv.f1.mean.toFixed(4)}</td><td style={td}>{m.test.roc_auc.toFixed(4)}</td><td style={td}>{m.test.f1.toFixed(4)}</td><td style={td}>{m.test.recall.toFixed(4)}</td>
               <td style={td}>{pct(m.test.precision_at_top20)}</td><td style={td}>{pct(m.test.recall_at_top20)}</td><td style={td}>{m.fit_seconds}</td>
             </tr>))}</tbody>
         </table>
-        <div style={{ padding: '10px 16px', background: '#F8FAFC', fontSize: 12, color: COLORS.slate }}>{EXP_LABEL[curExp] || curExp} · best by CV ROC-AUC: <strong>{e.best_by_cv_auc}</strong>.</div>
+        <div style={{ padding: '10px 16px', background: '#F8F7F2', fontSize: 12, color: COLORS.slate }}>{EXP_LABEL[curExp] || curExp} · best by CV ROC-AUC: <strong>{e.best_by_cv_auc}</strong>.</div>
       </Card>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12 }}>
         <span style={{ fontSize: 13, fontWeight: 600, color: COLORS.ink }}>Deployed model diagnostics:</span><Tabs options={regs} value={curReg} onChange={setReg} />
@@ -46,7 +45,7 @@ export default function ModelPerformancePage() {
         <Card>
           <h3 style={h3}>Confusion matrix (test, threshold 0.5)</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, maxWidth: 240, margin: '0 auto' }}>
-            {[['True neg', cm.tn, '#D1FAE5', '#059669'], ['False pos', cm.fp, '#FEE2E2', '#DC2626'], ['False neg', cm.fn, '#FEF3C7', '#D97706'], ['True pos', cm.tp, '#D1FAE5', '#059669']].map(([l, v, bg, c]) => (
+            {[['True neg', cm.tn, '#DCEEE3', '#2F7650'], ['False pos', cm.fp, '#F8E1DB', '#B23A26'], ['False neg', cm.fn, '#F6EBCB', '#A8700F'], ['True pos', cm.tp, '#DCEEE3', '#2F7650']].map(([l, v, bg, c]) => (
               <div key={l} style={{ background: bg, padding: 16, borderRadius: 8, textAlign: 'center' }}><div style={{ fontSize: 11, color: c }}>{l}</div><div style={{ fontSize: 24, fontWeight: 700, color: c }}>{v}</div></div>))}
           </div>
         </Card>
@@ -59,7 +58,7 @@ export default function ModelPerformancePage() {
       </div>
       <Card><h3 style={h3}>Threshold sweep (test set) – precision / recall / F1, flagged customers on the right axis</h3>
         <LineChart data={r.threshold_sweep} xKey="threshold" yDomain={[0, 1]} height={220} xFormat={v => v.toFixed(2)} yFormat={v => v.toFixed(2)} rightFormat={v => num(v)}
-          series={[{ key: 'precision', label: 'Precision', color: COLORS.blue }, { key: 'recall', label: 'Recall', color: COLORS.high }, { key: 'f1', label: 'F1', color: COLORS.purple }, { key: 'flagged', label: 'Flagged', color: '#94A3B8', dashed: true, axis: 'right' }]} /></Card>
+          series={[{ key: 'precision', label: 'Precision', color: COLORS.blue }, { key: 'recall', label: 'Recall', color: COLORS.high }, { key: 'f1', label: 'F1', color: COLORS.purple }, { key: 'flagged', label: 'Flagged', color: '#9AA19A', dashed: true, axis: 'right' }]} /></Card>
     </div>
   );
 }

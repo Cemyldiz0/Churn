@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from ...core.schema import Roles
+from ...core.constants import Derived, FeatureKinds, Roles
 from ..base import FeatureGroup, FeatureSpec
 
 
@@ -15,9 +15,9 @@ class UsageFeatures(FeatureGroup):
 
     def specs(self) -> list[FeatureSpec]:
         return [
-            FeatureSpec("data_usage_pos", [Roles.DATA_USAGE], self._pos, "binary", "Kullanım ortalamanın üstünde"),
-            FeatureSpec("heavy_user", [Roles.DATA_USAGE], self._heavy, "binary", "Kullanım > ortalama + 1 std"),
-            FeatureSpec("usage_vs_package", [Roles.DATA_USAGE, Roles.PACKAGE], self._vs_package, "numeric", "Kullanım z − paket tier z"),
+            FeatureSpec(Derived.DATA_USAGE_POS, [Roles.DATA_USAGE], self._pos, FeatureKinds.BINARY, "Kullanım ortalamanın üstünde"),
+            FeatureSpec(Derived.HEAVY_USER, [Roles.DATA_USAGE], self._heavy, FeatureKinds.BINARY, "Kullanım > ortalama + 1 std"),
+            FeatureSpec(Derived.USAGE_VS_PACKAGE, [Roles.DATA_USAGE, Roles.PACKAGE], self._vs_package, FeatureKinds.NUMERIC, "Kullanım z − paket tier z"),
         ]
 
     def fit(self, df: pd.DataFrame) -> "UsageFeatures":

@@ -1,6 +1,8 @@
 // Aktif model ve ayarlar tüm sayfalarda ortak. Admin sayfası değiştirir, diğerleri okur.
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api } from './api';
+import { DEFAULT_RISK_BANDS, TIER_COLORS } from './constants';
+import { COLORS } from './theme';
 
 const Ctx = createContext(null);
 
@@ -25,7 +27,11 @@ export function ModelProvider({ children }) {
   const update = async (body) => { const s = await api.putSettings(body); setSettings(s); await refresh(); return s; };
 
   const active = models.find(m => m.key === settings?.active_model);
-  return <Ctx.Provider value={{ settings, models, active, health, error, refresh, update }}>{children}</Ctx.Provider>;
+  // Veri setine göre değişen her şey backend'den gelir: hangi modüller anlamlı, risk sınırları, segmentlerin değer kademesi.
+  const modules = health?.modules ?? {};
+  const riskBands = health?.risk_bands ?? DEFAULT_RISK_BANDS;
+  const segmentColor = (name, fallback = COLORS.slate) => TIER_COLORS[health?.segment_tiers?.[name]] ?? fallback;
+  return <Ctx.Provider value={{ settings, models, active, health, modules, riskBands, segmentColor, error, refresh, update }}>{children}</Ctx.Provider>;
 }
 
 export const useModel = () => useContext(Ctx);
