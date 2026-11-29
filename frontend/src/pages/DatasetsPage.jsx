@@ -7,10 +7,10 @@ import { Card, ErrorBox, Loading, PageHeader } from '../components/ui';
 import { COLORS, btnGhost, btnPrimary, h3, input, num, td, th } from '../theme';
 
 const STATUS = {
-  uploaded: ['Uploaded', '#F1F5F9', '#64748B'], analyzed: ['Needs review', '#FEF3C7', '#B45309'], approved: ['Approved', '#DBEAFE', '#1D4ED8'],
-  training: ['Training…', '#EDE9FE', '#6D28D9'], trained: ['Trained', '#D1FAE5', '#047857'], failed: ['Failed', '#FEE2E2', '#B91C1C'],
+  uploaded: ['Uploaded', '#F0EEE7', '#6F776F'], analyzed: ['Needs review', '#F6EBCB', '#8C5A0C'], approved: ['Approved', '#D3E5EB', '#123C4A'],
+  training: ['Training…', '#F1E8EF', '#5E3A59'], trained: ['Trained', '#DCEEE3', '#256142'], failed: ['Failed', '#F8E1DB', '#96301F'],
 };
-const Badge = ({ s }) => { const [t, bg, c] = STATUS[s] || [s, '#F1F5F9', '#64748B']; return <span style={{ padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: bg, color: c }}>{t}</span>; };
+const Badge = ({ s }) => { const [t, bg, c] = STATUS[s] || [s, '#F0EEE7', '#6F776F']; return <span style={{ padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: bg, color: c }}>{t}</span>; };
 
 export default function DatasetsPage({ datasetId, setDatasetId, goTo }) {
   const { refresh } = useModel();
@@ -46,13 +46,13 @@ export default function DatasetsPage({ datasetId, setDatasetId, goTo }) {
         <h3 style={{ ...h3, display: 'flex', alignItems: 'center', gap: 8 }}><Upload size={16} color={COLORS.blue} />Upload a dataset</h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 240px auto', gap: 12, alignItems: 'end' }}>
           <div onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); upload(e.dataTransfer.files[0]); }} onClick={() => fileRef.current.click()}
-            style={{ border: '1.5px dashed #CBD5E1', borderRadius: 10, padding: '18px 16px', textAlign: 'center', color: COLORS.slate, fontSize: 13, cursor: 'pointer', background: '#F8FAFC' }}>
+            style={{ border: '1.5px dashed #CFD3CB', borderRadius: 10, padding: '18px 16px', textAlign: 'center', color: COLORS.slate, fontSize: 13, cursor: 'pointer', background: '#F8F7F2' }}>
             {busy === 'upload' ? 'Profiling columns and drafting the manifest…' : 'Drop an Excel / CSV file here, or click to choose (.xlsx, .csv, .parquet)'}
             <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv,.tsv,.parquet" hidden onChange={e => { upload(e.target.files[0]); e.target.value = ''; }} />
           </div>
-          <div><label style={{ fontSize: 12, fontWeight: 600, color: '#475569', display: 'block', marginBottom: 4 }}>Target column (optional)</label>
+          <div><label style={{ fontSize: 12, fontWeight: 600, color: '#545C56', display: 'block', marginBottom: 4 }}>Target column (optional)</label>
             <input style={input} placeholder="auto-detect" value={target} onChange={e => setTarget(e.target.value)} /></div>
-          <label style={{ fontSize: 12, color: '#475569', display: 'flex', alignItems: 'center', gap: 6, paddingBottom: 8 }} title="Only column names and masked sample values are sent, never rows">
+          <label style={{ fontSize: 12, color: '#545C56', display: 'flex', alignItems: 'center', gap: 6, paddingBottom: 8 }} title="Only column names and masked sample values are sent, never rows">
             <input type="checkbox" checked={useLlm} onChange={e => setUseLlm(e.target.checked)} />Ask Claude about unclear columns</label>
         </div>
         {error && <div style={{ marginTop: 12 }}><ErrorBox error={error} /></div>}
@@ -70,24 +70,24 @@ export default function DatasetsPage({ datasetId, setDatasetId, goTo }) {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead><tr>{['Dataset', 'Size', 'Target', 'Status', ''].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>{rows.map(r => (
-              <tr key={r.id} style={{ borderTop: `1px solid ${COLORS.border}`, background: r.id === datasetId ? '#F8FAFC' : '#fff' }}>
+              <tr key={r.id} style={{ borderTop: `1px solid ${COLORS.border}`, background: r.id === datasetId ? '#F8F7F2' : '#fff' }}>
                 <td style={td}><div style={{ fontWeight: 600, color: COLORS.ink }}>{r.name}{r.active && <CheckCircle size={13} color={COLORS.low} style={{ marginLeft: 6, verticalAlign: -2 }} />}</div>
-                  <div style={{ fontSize: 11, color: '#94A3B8' }}>{r.filename} · {r.created_at.replace('T', ' ')}</div></td>
+                  <div style={{ fontSize: 11, color: '#9AA19A' }}>{r.filename} · {r.created_at.replace('T', ' ')}</div></td>
                 <td style={td}>{num(r.rows)} × {r.columns}</td>
                 <td style={td}>{r.target || '–'}</td>
                 <td style={td}><Badge s={r.status} />
                   {r.status === 'training' && r.job && <div style={{ marginTop: 6, width: 170 }}>
-                    <div style={{ height: 6, background: '#EDE9FE', borderRadius: 3, overflow: 'hidden' }}><div style={{ width: `${r.job.percent}%`, height: '100%', background: COLORS.purple, transition: 'width .5s' }} /></div>
+                    <div style={{ height: 6, background: '#F1E8EF', borderRadius: 3, overflow: 'hidden' }}><div style={{ width: `${r.job.percent}%`, height: '100%', background: COLORS.purple, transition: 'width .5s' }} /></div>
                     <div style={{ fontSize: 11, color: COLORS.slate, marginTop: 3 }}>{r.job.percent}% · {r.job.step}</div></div>}
                   {r.status === 'trained' && r.job?.registry?.production && <div style={{ fontSize: 11, color: COLORS.slate, marginTop: 4 }}>test AUC {r.job.registry.production.test.roc_auc.toFixed(3)}{r.job.registry.behavioral ? ` · without spend ${r.job.registry.behavioral.test.roc_auc.toFixed(3)}` : ''}</div>}
-                  {r.error && <div style={{ fontSize: 11, color: '#B91C1C', marginTop: 4, maxWidth: 260 }}>{r.error}</div>}</td>
+                  {r.error && <div style={{ fontSize: 11, color: '#96301F', marginTop: 4, maxWidth: 260 }}>{r.error}</div>}</td>
                 <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }}>
                   <button style={btnGhost} onClick={() => { setDatasetId(r.id); goTo('review'); }}>Review columns</button>{' '}
                   <button style={btnGhost} onClick={() => { setDatasetId(r.id); goTo('columns'); }}>Charts</button>{' '}
                   {(r.status === 'approved' || r.status === 'trained' || r.status === 'failed') &&
                     <button style={{ ...btnPrimary, padding: '8px 14px', fontSize: 12 }} disabled={!!busy} onClick={() => run(r.id, () => api.trainDataset(r.id, { compare }))}><Play size={13} />{r.status === 'approved' ? 'Train' : 'Retrain'}</button>}{' '}
                   {r.status === 'trained' && !r.active && <button style={btnGhost} disabled={!!busy} onClick={() => run(r.id, async () => { await api.activateDataset(r.id); await refresh(); })}><RefreshCw size={12} />Use</button>}{' '}
-                  {r.status !== 'training' && <button style={{ ...btnGhost, color: '#B91C1C' }} title="Delete dataset and its models" disabled={!!busy}
+                  {r.status !== 'training' && <button style={{ ...btnGhost, color: '#96301F' }} title="Delete dataset and its models" disabled={!!busy}
                     onClick={() => window.confirm(`Delete "${r.name}" and its trained models?`) && run(r.id, async () => { await api.deleteDataset(r.id); if (r.id === datasetId) setDatasetId(null); await refresh(); })}><Trash2 size={12} /></button>}
                 </td>
               </tr>))}</tbody>

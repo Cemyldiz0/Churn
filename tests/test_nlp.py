@@ -7,11 +7,10 @@ import pandas as pd
 import pytest
 
 from cuvio.core.config import Paths
-from cuvio.core.helpers import JsonIO, TableIO
-from cuvio.core.manifest import Manifest
-from cuvio.nlp import ColumnAnalyzer
-from cuvio.nlp.layers import Ontology, column_card, mask_value
-from cuvio.nlp.profile import ColumnProfiler, key
+from cuvio.core.helpers import JsonIO, TableIO, TextHelper
+from cuvio.nlp import ColumnAnalyzer, ColumnProfiler
+from cuvio.nlp.layers import LLMResolver
+from cuvio.schemas import Manifest, Ontology
 
 ROOT = Paths().root
 GOLDEN = JsonIO.read(ROOT / "tests" / "golden" / "data_2025_roles.json")
@@ -103,13 +102,13 @@ def test_no_target_raises_helpful_error(analyzer):
 
 
 def test_privacy_mask_and_cards():
-    assert mask_value("ali.veli@example.com") == "<email>"
-    assert mask_value("TR 05321234567") == "TR ###########"
-    assert key("Müşteri No") == "musterino" and key("MonthlyCharges") == "monthlycharges"
+    assert TextHelper.mask("ali.veli@example.com") == "<email>"
+    assert TextHelper.mask("TR 05321234567") == "TR ###########"
+    assert TextHelper.key("Müşteri No") == "musterino" and TextHelper.key("MonthlyCharges") == "monthlycharges"
     prof = ColumnProfiler().run(pd.DataFrame({"tc_kimlik": [f"1234567890{i}" for i in range(60)], "sehir": ["Ankara", "İzmir"] * 30}))
     cards = {p["name"]: p for p in prof["column_profiles"]}
-    assert "examples" not in column_card(cards["tc_kimlik"], id_like=True)          # kimlik kolonundan örnek gitmez
-    assert column_card(cards["sehir"])["examples"] == ["Ankara", "İzmir"]
+    assert "examples" not in LLMResolver.card(cards["tc_kimlik"], id_like=True)          # kimlik kolonundan örnek gitmez
+    assert LLMResolver.card(cards["sehir"])["examples"] == ["Ankara", "İzmir"]
 
 
 def test_llm_layer_with_stubbed_client(analyzer, monkeypatch):

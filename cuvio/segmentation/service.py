@@ -13,26 +13,23 @@ import joblib
 import pandas as pd
 
 from ..core.config import Paths, Settings
+from ..core.constants import Files, Roles
 from ..core.helpers import JsonIO
-from ..core.schema import DatasetSchema, Roles
-from ..data.service import DataService
-from ..features.service import FeatureService
+from ..features.groups import ValueFeatures
 from ..modeling.registry import ModelRegistry
+from ..schemas import DatasetSchema
 from .clusterer import Clusterer
 
 
 class SegmentationService:
-    CLUSTERER_FILE = "segments.joblib"
-    JSON_FILE = "segments.json"
-
     def __init__(self, paths: Paths | None = None, settings: Settings | None = None) -> None:
         self.paths = (paths or Paths()).ensure()
-        self.settings = settings or Settings()
+        self.settings = settings or Settings.load()
 
     def run(self, processed_dir: Path | str, k: int = 4, log=print, models_dir: Path | str | None = None) -> dict:
         processed_dir = Path(processed_dir)
-        schema = DatasetSchema.from_json(processed_dir / DataService.SCHEMA_FILE)
-        df = pd.read_parquet(processed_dir / FeatureService.FEATURES_FILE)
+        schema = DatasetSchema.from_json(processed_dir / Files.SCHEMA)
+        df = pd.read_parquet(processed_dir / Files.FEATURES)
         registry = ModelRegistry.at(models_dir) if models_dir else ModelRegistry(self.paths.models, schema.name)
 
         cl = Clusterer(schema, self.settings.random_state)
@@ -44,19 +41,20 @@ class SegmentationService:
                 f"davies_bouldin={r.davies_bouldin and round(r.davies_bouldin, 3)} noise={r.noise_share:.1%} {r.params}")
         prod = cl.fit_kmeans(df, k)
         names = cl.label_names(prod.labels)
-        joblib.dump(cl, registry.path(self.CLUSTERER_FILE), compress=3)
+        joblib.dump(cl, registry.path(Files.CLUSTERER), compress=3)
+        seg_col = ValueFeatures.segment_column(schema, df)
 
         payload = {"dataset": schema.name, "method": "kmeans", "k": k, "columns": cols,
                    "quality": {r.method: {"n_clusters": r.n_clusters, "silhouette": r.silhouette, "davies_bouldin": r.davies_bouldin,
                                           "noise_share": r.noise_share, "params": r.params} for r in comparison},
                    "clusters": self._profile(df.assign(cluster=names.to_numpy()), "cluster", schema, cols),
-                   "value_segments": (self._profile(df, schema.col(Roles.SEGMENT), schema, cols) if schema.col(Roles.SEGMENT) in df else [])}
-        JsonIO.write(payload, registry.path(self.JSON_FILE))
-        log(f"  [save] {registry.path(self.JSON_FILE)}")
+                   "value_segments": self._profile(df, seg_col, schema, cols) if seg_col else []}
+        JsonIO.write(payload, registry.path(Files.SEGMENTS))
+        log(f"  [save] {registry.path(Files.SEGMENTS)}")
         return payload
 
     def _profile(self, df: pd.DataFrame, by: str, schema: DatasetSchema, cols: list[str]) -> list[dict]:
-        extra = [c for c in [schema.col(Roles.CLV_SCORE), schema.col(Roles.AGE)] if c and c in df and c not in cols]
+        extra = [c for c in [ValueFeatures.value_column(schema, df), schema.col(Roles.AGE)] if c and c in df and c not in cols]
         g = df.groupby(by, observed=True)
         out = g.agg(customers=(schema.target, "size"), churn_rate=(schema.target, "mean"),
                     **{f"avg_{c}": (c, "mean") for c in cols + extra}).reset_index().rename(columns={by: "segment"})

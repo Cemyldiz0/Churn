@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 
-from ..schemas import ThresholdOptRequest
+from ...schemas.api import ThresholdOptRequest
 from ..services import AnalyticsService
 from ..state import AppState
 from .deps import analytics, state

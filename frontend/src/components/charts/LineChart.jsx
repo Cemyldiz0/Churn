@@ -44,17 +44,17 @@ export default function LineChart({ data, xKey, series, xDomain, yDomain, rightD
           <svg width={width} height={height}>
             <Group left={m.left} top={m.top}>
               <GridRows scale={y} width={iw} {...gridStyle} />
-              {refDiagonal && <Line from={{ x: x(0), y: y(0) }} to={{ x: x(1), y: y(1) }} stroke="#CBD5E1" strokeDasharray="5 5" />}
+              {refDiagonal && <Line from={{ x: x(0), y: y(0) }} to={{ x: x(1), y: y(1) }} stroke="#CFD3CB" strokeDasharray="5 5" />}
               {series.map(s => s.area && <AreaClosed key={'a' + s.key} data={data} x={d => x(d[xKey])} y={d => sc(s)(d[s.key])} yScale={sc(s)} curve={curve} fill={s.color} fillOpacity={0.12} stroke="none" />)}
               {series.map(s => <LinePath key={s.key} data={data} x={d => x(d[xKey])} y={d => sc(s)(d[s.key])} curve={curve} stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? '4 4' : undefined} />)}
               {series.map(s => s.dots && data.map((d, i) => <circle key={s.key + i} cx={x(d[xKey])} cy={sc(s)(d[s.key])} r={3} fill={s.color} />))}
               {refX != null && (<>
-                <Line from={{ x: x(refX), y: 0 }} to={{ x: x(refX), y: ih }} stroke="#3B82F6" strokeDasharray="4 4" />
-                {refXLabel && <Text x={x(refX) + 4} y={10} style={{ fontSize: 10, fill: '#3B82F6' }}>{refXLabel}</Text>}
+                <Line from={{ x: x(refX), y: 0 }} to={{ x: x(refX), y: ih }} stroke="#1E5F74" strokeDasharray="4 4" />
+                {refXLabel && <Text x={x(refX) + 4} y={10} style={{ fontSize: 10, fill: '#1E5F74' }}>{refXLabel}</Text>}
               </>)}
-              {tooltipOpen && tooltipData && <Line from={{ x: x(tooltipData[xKey]), y: 0 }} to={{ x: x(tooltipData[xKey]), y: ih }} stroke="#94A3B8" strokeDasharray="3 3" />}
+              {tooltipOpen && tooltipData && <Line from={{ x: x(tooltipData[xKey]), y: 0 }} to={{ x: x(tooltipData[xKey]), y: ih }} stroke="#9AA19A" strokeDasharray="3 3" />}
               <AxisLeft scale={y} numTicks={5} tickFormat={yFormat} {...leftAxisStyle} />
-              {hasRight && <AxisRight left={iw} scale={yr} numTicks={4} tickFormat={rightFormat} {...axisStyle} tickLabelProps={() => ({ fill: '#94A3B8', fontSize: 10, textAnchor: 'start', dx: 4, dy: 3 })} />}
+              {hasRight && <AxisRight left={iw} scale={yr} numTicks={4} tickFormat={rightFormat} {...axisStyle} tickLabelProps={() => ({ fill: '#9AA19A', fontSize: 10, textAnchor: 'start', dx: 4, dy: 3 })} />}
               <AxisBottom top={ih} scale={x} numTicks={6} tickFormat={xFormat} {...axisStyle} />
               <Bar x={0} y={0} width={iw} height={ih} fill="transparent" onMouseMove={onMove} onMouseLeave={hideTooltip} />
             </Group>

@@ -1,7 +1,6 @@
 """LimeExplainer – tek müşteri için yerel doğrusal açıklama (LIME)."""
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 from lime.lime_tabular import LimeTabularExplainer
 

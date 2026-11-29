@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Download, Search, Upload } from 'lucide-react';
 import { api } from '../api';
 import { useModel } from '../ModelContext';
+import { UPLOAD_ACCEPT } from '../constants';
 import { Card, ErrorBox, PageHeader, RiskBadge } from '../components/ui';
 import { COLORS, btnGhost, btnPrimary, num, pct, riskColor, td, th } from '../theme';
 
@@ -34,9 +35,9 @@ export default function BatchPredictionPage() {
 
   return (
     <div>
-      <PageHeader title="Batch Prediction" subtitle="Upload a customer file (xlsx/csv in Data_2025 format); every row is scored by the active model"
+      <PageHeader title="Score a list" subtitle="Upload a customer file (xlsx/csv with the same columns as the active dataset); every row is scored by the active model"
         right={<div style={{ display: 'flex', gap: 8 }}>
-          <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }} onChange={e => upload(e.target.files[0])} />
+          <input ref={fileRef} type="file" accept={UPLOAD_ACCEPT} style={{ display: 'none' }} onChange={e => upload(e.target.files[0])} />
           <button style={btnGhost} onClick={() => fileRef.current.click()} disabled={busy}><Upload size={14} />{busy ? 'Scoring…' : 'Upload file'}</button>
           {job && <a href={api.jobDownloadUrl(job.job_id)} style={{ ...btnPrimary, textDecoration: 'none' }}><Download size={14} />Export CSV</a>}
         </div>} />
@@ -44,7 +45,7 @@ export default function BatchPredictionPage() {
       {error && <div style={{ marginBottom: 16 }}><ErrorBox error={error} /></div>}
 
       {!job && !error && (
-        <div style={{ background: '#F8FAFC', borderRadius: 12, padding: 48, border: '1px dashed #CBD5E1', textAlign: 'center', color: '#94A3B8', fontSize: 14 }}>
+        <div style={{ background: '#F8F7F2', borderRadius: 12, padding: 48, border: '1px dashed #CFD3CB', textAlign: 'center', color: '#9AA19A', fontSize: 14 }}>
           <Upload size={40} strokeWidth={1.5} /><p>Upload a csv / xlsx / parquet file with the raw columns of the active dataset. A target column, if present, is ignored.</p>
         </div>
       )}
@@ -59,11 +60,11 @@ export default function BatchPredictionPage() {
           </div>
           <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
             <div style={{ position: 'relative', flex: 1 }}>
-              <Search size={16} style={{ position: 'absolute', left: 12, top: 10, color: '#94A3B8' }} />
+              <Search size={16} style={{ position: 'absolute', left: 12, top: 10, color: '#9AA19A' }} />
               <input placeholder="Search in preview…" value={search} onChange={e => setSearch(e.target.value)} style={{ width: '100%', padding: '8px 12px 8px 36px', borderRadius: 8, border: `1px solid ${COLORS.border}`, fontSize: 13, boxSizing: 'border-box' }} />
             </div>
             {['all', 'High', 'Medium', 'Low'].map(f => (
-              <button key={f} onClick={() => setFilter(f)} style={{ padding: '8px 16px', borderRadius: 8, border: filter === f ? `2px solid ${COLORS.blue}` : `1px solid ${COLORS.border}`, background: filter === f ? '#EFF6FF' : '#fff', fontSize: 12, fontWeight: 600, color: filter === f ? COLORS.blue : COLORS.slate, cursor: 'pointer' }}>
+              <button key={f} onClick={() => setFilter(f)} style={{ padding: '8px 16px', borderRadius: 8, border: filter === f ? `2px solid ${COLORS.blue}` : `1px solid ${COLORS.border}`, background: filter === f ? '#E8F1F4' : '#fff', fontSize: 12, fontWeight: 600, color: filter === f ? COLORS.blue : COLORS.slate, cursor: 'pointer' }}>
                 {f === 'all' ? 'All' : `${f} Risk`}
               </button>
             ))}
@@ -71,10 +72,10 @@ export default function BatchPredictionPage() {
           <Card style={{ padding: 0, overflow: 'hidden' }}>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead><tr style={{ background: '#F8FAFC' }}>{[...cols, 'churn %', 'risk', 'flagged'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
+                <thead><tr style={{ background: '#F8F7F2' }}>{[...cols, 'churn %', 'risk', 'flagged'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
                 <tbody>
                   {rows.map((r, i) => (
-                    <tr key={i} style={{ borderBottom: '1px solid #F1F5F9', background: i % 2 ? '#FAFBFC' : '#fff' }}>
+                    <tr key={i} style={{ borderBottom: '1px solid #F0EEE7', background: i % 2 ? '#FBFAF7' : '#fff' }}>
                       {cols.map(c => <td key={c} style={td}>{typeof r[c] === 'number' ? Number(r[c]).toFixed(Number.isInteger(r[c]) ? 0 : 2) : String(r[c])}</td>)}
                       <td style={{ ...td, fontWeight: 700, color: riskColor(r.risk_level) }}>{pct(r.churn_prob)}</td>
                       <td style={td}><RiskBadge risk={r.risk_level} /></td>
@@ -84,7 +85,7 @@ export default function BatchPredictionPage() {
                 </tbody>
               </table>
             </div>
-            <div style={{ padding: '10px 16px', background: '#F8FAFC', borderTop: `1px solid ${COLORS.border}`, fontSize: 12, color: COLORS.slate, display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ padding: '10px 16px', background: '#F8F7F2', borderTop: `1px solid ${COLORS.border}`, fontSize: 12, color: COLORS.slate, display: 'flex', justifyContent: 'space-between' }}>
               <span>{rows.length} of {Math.min(200, job.n_rows)} preview rows · full file via Export</span><span>job {job.job_id} · model {job.model}</span>
             </div>
           </Card>

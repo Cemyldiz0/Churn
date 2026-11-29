@@ -11,9 +11,9 @@ const NOTE = { id: 'Identifier – not charted, not used by the model.', leakage
 
 function Signal({ s }) {
   if (s?.strength == null) return null;
-  const c = s.strength >= 0.5 ? COLORS.high : s.strength >= 0.15 ? COLORS.medium : '#94A3B8';
-  return <span title={`How well this column alone separates churners (single-column AUC ${s.auc})`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#475569' }}>
-    <span style={{ width: 36, height: 5, background: '#E2E8F0', borderRadius: 3, overflow: 'hidden' }}><span style={{ display: 'block', width: `${s.strength * 100}%`, height: '100%', background: c }} /></span>signal {Math.round(s.strength * 100)}</span>;
+  const c = s.strength >= 0.5 ? COLORS.high : s.strength >= 0.15 ? COLORS.medium : '#9AA19A';
+  return <span title={`How well this column alone separates churners (single-column AUC ${s.auc})`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#545C56' }}>
+    <span style={{ width: 36, height: 5, background: '#E3E1D9', borderRadius: 3, overflow: 'hidden' }}><span style={{ display: 'block', width: `${s.strength * 100}%`, height: '100%', background: c }} /></span>signal {Math.round(s.strength * 100)}</span>;
 }
 
 export default function ColumnAnalysisPage({ datasetId }) {
@@ -43,19 +43,19 @@ export default function ColumnAnalysisPage({ datasetId }) {
           <Card key={c.column} style={{ padding: 16, opacity: c.use_in_model || c.role === 'target' ? 1 : 0.8 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
               <div style={{ minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 700, color: COLORS.ink }}>{c.label}</div>
-                <div style={{ fontSize: 11, color: '#94A3B8', wordBreak: 'break-all' }}>{c.column}</div></div>
+                <div style={{ fontSize: 11, color: '#9AA19A', wordBreak: 'break-all' }}>{c.column}</div></div>
               <Signal s={c.signal} />
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0 10px' }}>
-              <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: '#EFF6FF', color: '#1D4ED8' }}>{c.role}</span>
-              {c.family && <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 600, background: '#F5F3FF', color: '#6D28D9' }}>{d.families[c.family]}</span>}
-              {c.standardized && <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, background: '#F1F5F9', color: '#64748B' }}>z-scored</span>}
-              {!c.use_in_model && c.role !== 'target' && <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, background: '#F1F5F9', color: '#64748B' }}>not in model</span>}
+              <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: '#E8F1F4', color: '#123C4A' }}>{c.role}</span>
+              {c.family && <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 600, background: '#F8F2F6', color: '#5E3A59' }}>{d.families[c.family]}</span>}
+              {c.standardized && <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, background: '#F0EEE7', color: '#6F776F' }}>z-scored</span>}
+              {!c.use_in_model && c.role !== 'target' && <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, background: '#F0EEE7', color: '#6F776F' }}>not in model</span>}
             </div>
             {c.chart === 'none'
-              ? <p style={{ fontSize: 12, color: COLORS.slate, margin: 0, lineHeight: 1.5 }}>{NOTE[c.role] || 'No chart.'}<br /><span style={{ color: '#94A3B8' }}>{c.reason}</span></p>
+              ? <p style={{ fontSize: 12, color: COLORS.slate, margin: 0, lineHeight: 1.5 }}>{NOTE[c.role] || 'No chart.'}<br /><span style={{ color: '#9AA19A' }}>{c.reason}</span></p>
               : <ColumnChart chart={c} baseRate={d.base_rate} />}
-            {c.warnings.includes('suspected_leakage') && <div style={{ marginTop: 8, fontSize: 11, color: '#B45309', display: 'flex', gap: 5 }}><AlertTriangle size={12} style={{ flexShrink: 0, marginTop: 1 }} />This column alone almost decides the target. A second model without it is trained for comparison.</div>}
+            {c.warnings.includes('suspected_leakage') && <div style={{ marginTop: 8, fontSize: 11, color: '#8C5A0C', display: 'flex', gap: 5 }}><AlertTriangle size={12} style={{ flexShrink: 0, marginTop: 1 }} />This column alone almost decides the target. A second model without it is trained for comparison.</div>}
           </Card>))}
       </div>
       {shown.length === 0 && <p style={{ fontSize: 13, color: COLORS.slate }}>No columns match.</p>}

@@ -33,8 +33,8 @@ export default function ScatterChart({ data, colors, xLabel, yLabel, height = 30
             <Group left={m.left} top={m.top}>
               <GridRows scale={y} width={iw} {...gridStyle} /><GridColumns scale={x} height={ih} {...gridStyle} />
               {data.map((d, i) => <Circle key={i} cx={x(d.x)} cy={y(d.y)} r={3} fill={colors[d.group] || COLORS.slate} fillOpacity={0.55} />)}
-              <AxisLeft scale={y} numTicks={5} {...leftAxisStyle} label={yLabel} labelProps={{ fill: '#64748B', fontSize: 11, textAnchor: 'middle' }} labelOffset={30} />
-              <AxisBottom top={ih} scale={x} numTicks={6} {...axisStyle} label={xLabel} labelProps={{ fill: '#64748B', fontSize: 11, textAnchor: 'middle' }} labelOffset={14} />
+              <AxisLeft scale={y} numTicks={5} {...leftAxisStyle} label={yLabel} labelProps={{ fill: '#6F776F', fontSize: 11, textAnchor: 'middle' }} labelOffset={30} />
+              <AxisBottom top={ih} scale={x} numTicks={6} {...axisStyle} label={xLabel} labelProps={{ fill: '#6F776F', fontSize: 11, textAnchor: 'middle' }} labelOffset={14} />
             </Group>
           </svg>
         );

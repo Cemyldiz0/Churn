@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 
-from ..schemas import SettingsIn
+from ...schemas.api import SettingsIn
 from ..services import AnalyticsService
 from ..state import AppState
 from .deps import analytics, state

@@ -17,8 +17,8 @@ function Section({ title, body }) {
     <div style={{ marginBottom: 12 }}>
       <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: .6, color: SECTION_COLORS[title] || COLORS.ink, marginBottom: 4 }}>{title}</div>
       {lines.map((l, i) => l.trim().startsWith('-') || l.trim().startsWith('•')
-        ? <div key={i} style={{ display: 'flex', gap: 6, fontSize: 13, color: '#334155', lineHeight: 1.55, marginBottom: 2 }}><span style={{ color: '#94A3B8' }}>•</span><span>{l.replace(/^\s*[-•]\s*/, '')}</span></div>
-        : <p key={i} style={{ fontSize: 13, color: '#334155', margin: '0 0 4px', lineHeight: 1.55 }}>{l}</p>)}
+        ? <div key={i} style={{ display: 'flex', gap: 6, fontSize: 13, color: '#3A423D', lineHeight: 1.55, marginBottom: 2 }}><span style={{ color: '#9AA19A' }}>•</span><span>{l.replace(/^\s*[-•]\s*/, '')}</span></div>
+        : <p key={i} style={{ fontSize: 13, color: '#3A423D', margin: '0 0 4px', lineHeight: 1.55 }}>{l}</p>)}
     </div>
   );
 }
@@ -36,7 +36,7 @@ export default function InsightCard({ scope, payload = {}, model, title = 'AI in
   };
 
   return (
-    <Card style={{ background: 'linear-gradient(135deg,#F5F3FF 0%,#EFF6FF 100%)', border: '1px solid #DDD6FE', padding: compact ? 18 : 24 }}>
+    <Card style={{ background: 'linear-gradient(135deg,#F8F2F6 0%,#E8F1F4 100%)', border: '1px solid #DCCBD8', padding: compact ? 18 : 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: res ? 14 : 8, flexWrap: 'wrap', gap: 8 }}>
         <h3 style={{ ...h3, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}><Sparkles size={16} color={COLORS.purple} />{title}</h3>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -49,8 +49,8 @@ export default function InsightCard({ scope, payload = {}, model, title = 'AI in
       {res && (
         <div>
           {Object.entries(res.sections || {}).map(([t, b]) => <Section key={t} title={t} body={b} />)}
-          <div style={{ fontSize: 11, color: COLORS.slate, borderTop: '1px solid #E9D5FF', paddingTop: 8, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <span style={{ padding: '2px 8px', borderRadius: 10, background: res.source === 'claude' ? '#EDE9FE' : '#FEF3C7', color: res.source === 'claude' ? '#6D28D9' : '#92400E', fontWeight: 600 }}>
+          <div style={{ fontSize: 11, color: COLORS.slate, borderTop: '1px solid #E6D3E1', paddingTop: 8, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <span style={{ padding: '2px 8px', borderRadius: 10, background: res.source === 'claude' ? '#F1E8EF' : '#F6EBCB', color: res.source === 'claude' ? '#5E3A59' : '#74490B', fontWeight: 600 }}>
               {res.source === 'claude' ? `Claude · ${res.model}` : 'Template fallback (LLM unavailable)'}
             </span>
             {res.usage && <span>{res.usage.input_tokens} in / {res.usage.output_tokens} out tokens</span>}

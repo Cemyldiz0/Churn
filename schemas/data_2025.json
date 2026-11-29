@@ -7,7 +7,7 @@
   "drop_columns": ["clv_emoji", "district"],
   "leakage_columns": [],
   "ordinal_recode": [],
-  "categorical": [],
+  "categorical": ["province", "district", "occupation", "package", "next_best_offer", "clv_segment", "clv_emoji"],
   "binary_text": {"call_center_interaction": "Yes"},
   "text_shorten": {"package": " – ", "next_best_offer": " – ", "clv_segment": " ("},
   "ordered_values": {

@@ -1,39 +1,39 @@
 """
 Cuvio API uygulaması.
     uvicorn cuvio.api.app:app --reload --port 8000
-Ortam: CUVIO_DATASET, CUVIO_PROCESSED, CUVIO_DATASETS, CUVIO_RULES, CUVIO_RUNTIME, CUVIO_CORS, ANTHROPIC_API_KEY
+Ortam değişkenleri: bkz. cuvio/core/constants.py içindeki Env
 """
 from __future__ import annotations
 
+import math
 from contextlib import asynccontextmanager
 
-import math
-
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .. import __version__
+from ..core.constants import DatasetStatus
 from ..datasets import DatasetPipeline, DatasetStore
 from .config import ApiConfig
 from .routers import ALL
-from .runtime import load_state
-
-
-def _finite(o):
-    if isinstance(o, float):
-        return o if math.isfinite(o) else None
-    if isinstance(o, dict):
-        return {k: _finite(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)):
-        return [_finite(v) for v in o]
-    return o
+from .runtime import Runtime
 
 
 class SafeJSONResponse(JSONResponse):
     """NaN / sonsuz değerler JSON'da geçersizdir; jenerik veri setlerinde (boş grup, eksik değer) çıkabilir -> null."""
+    @classmethod
+    def _finite(cls, o):
+        if isinstance(o, float):
+            return o if math.isfinite(o) else None
+        if isinstance(o, dict):
+            return {k: cls._finite(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [cls._finite(v) for v in o]
+        return o
+
     def render(self, content) -> bytes:
-        return super().render(_finite(content))
+        return super().render(self._finite(content))
 
 
 def create_app(cfg: ApiConfig | None = None) -> FastAPI:
@@ -45,9 +45,9 @@ def create_app(cfg: ApiConfig | None = None) -> FastAPI:
         app.state.datasets = DatasetStore(cfg.datasets_dir)
         app.state.pipeline = DatasetPipeline(app.state.datasets)
         for d in app.state.datasets.list():          # eğitim işleri bellekte çalışır: yarım kalanı işaretle ki yeniden başlatılabilsin
-            if d["status"] == "training":
-                app.state.datasets.update(d["id"], status="failed", error="Sunucu yeniden başlatıldığı için eğitim yarıda kaldı; yeniden eğitin.")
-        load_state(app)
+            if d["status"] == DatasetStatus.TRAINING:
+                app.state.datasets.update(d["id"], status=DatasetStatus.FAILED, error="Sunucu yeniden başlatıldığı için eğitim yarıda kaldı; yeniden eğitin.")
+        Runtime.load(app)
         yield
 
     app = FastAPI(title="Cuvio API", version=__version__, lifespan=lifespan, default_response_class=SafeJSONResponse,

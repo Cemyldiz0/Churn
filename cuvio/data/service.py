@@ -1,6 +1,9 @@
 """
-DataService – veri servisinin dış yüzü. Yükle → şema (JSON + otomatik) →
-temizle → profilleme → kaydet. Diğer servisler sadece bu sınıfı çağırır.
+DataService – veri servisinin dış yüzü. Yükle → şema → temizle → profilleme → kaydet.
+
+Şema iki yoldan gelir:
+  --schema schemas/<ad>.json   : elle yazılmış şema (gömülü Data_2025 veri seti böyle üretilir)
+  (verilmezse)                 : NLP katmanı kolonları analiz eder, taslak manifest şemaya çevrilir (LLM'siz)
 
 CLI:  python -m cuvio.data --input data/raw/Data_2025.xlsx --target churn --schema schemas/data_2025.json
 """
@@ -12,23 +15,19 @@ from pathlib import Path
 import pandas as pd
 
 from ..core.config import Paths, Settings
-from ..core.helpers import JsonIO
-from ..core.schema import DatasetSchema
+from ..core.constants import Files
+from ..core.helpers import JsonIO, TableIO
+from ..schemas import DatasetSchema
 from .cleaner import DataCleaner
-from .loader import DataLoader
 from .profiler import DataProfiler, ProfileResult
 
 
 class DataService:
-    CLEAN_FILE = "clean.parquet"
-    CLEANER_FILE = "cleaner_state.json"
-    SCHEMA_FILE = "schema_resolved.json"
-    PROFILE_FILE = "profile.json"
-    PROFILE_MD = "eda_report.md"
+    DEFAULT_OUT = "v2"               # data/processed/<ad>: gömülü veri setinin işlenmiş hali
 
     def __init__(self, paths: Paths | None = None, settings: Settings | None = None) -> None:
         self.paths = (paths or Paths()).ensure()
-        self.settings = settings or Settings()
+        self.settings = settings or Settings.load()
         self.schema: DatasetSchema | None = None
         self.cleaner: DataCleaner | None = None
         self.profile: ProfileResult | None = None
@@ -36,37 +35,38 @@ class DataService:
     # ── şema çözümleme ─────────────────────────────────────────────────────
     def resolve_schema(self, df: pd.DataFrame, target: str, schema_path: Path | str | None = None,
                        name: str = "dataset") -> DatasetSchema:
-        overrides = DatasetSchema.from_json(schema_path) if schema_path else None
-        if overrides and not overrides.auto_detect:
-            self.schema = overrides
+        if schema_path:
+            self.schema = DatasetSchema.from_json(schema_path)
         else:
-            self.schema = DatasetSchema.infer(df, target=target, name=(overrides.name if overrides else name),
-                                              categorical_max_unique=self.settings.categorical_max_unique, overrides=overrides)
+            from ..nlp import ColumnAnalyzer             # ağır bağımlılık (embedding modeli): yalnızca gerekince
+            manifest, _ = ColumnAnalyzer(settings=self.settings).analyze(df, name, target=target, use_llm=False)
+            self.schema = manifest.approve().to_schema()
         return self.schema
 
     # ── uçtan uca ──────────────────────────────────────────────────────────
     def run(self, input_path: Path | str, target: str, schema_path: Path | str | None = None,
             out_dir: Path | str | None = None, profile: bool = True) -> dict:
-        out_dir = Path(out_dir) if out_dir else self.paths.data_processed
-        df = DataLoader().load(input_path)
+        out_dir = Path(out_dir) if out_dir else self.paths.data_processed / self.DEFAULT_OUT
+        df = TableIO.read(input_path)
+        if df.empty:
+            raise ValueError("boş tablo")
         schema = self.resolve_schema(df, target, schema_path, name=Path(input_path).stem)
         self.cleaner = DataCleaner(schema, self.settings)
         clean = self.cleaner.fit_transform(df)
 
         out_dir.mkdir(parents=True, exist_ok=True)
-        clean.to_parquet(out_dir / self.CLEAN_FILE, index=False)
-        self.cleaner.save(out_dir / self.CLEANER_FILE)
-        schema.to_json(out_dir / self.SCHEMA_FILE)
+        clean.to_parquet(out_dir / Files.CLEAN, index=False)
+        self.cleaner.save(out_dir / Files.CLEANER_STATE)
+        schema.to_json(out_dir / Files.SCHEMA)
 
         result = {"rows": int(len(clean)), "columns": int(clean.shape[1]), "schema": schema.summary(),
                   "report": self.cleaner.report.to_dict(), "out_dir": str(out_dir)}
         if profile:
             from .visualizer import DataVisualizer
-            self.profile = DataProfiler(schema, self.settings).run(clean)
-            JsonIO.write({"overview": self.profile.overview,
-                          "feature_tests": self.profile.feature_tests.to_dict(orient="records"),
-                          "multicollinearity": self.profile.multicollinearity}, out_dir / self.PROFILE_FILE)
-            DataProfiler(schema, self.settings).to_markdown(self.profile, out_dir / self.PROFILE_MD)
+            profiler = DataProfiler(schema, self.settings)
+            self.profile = profiler.run(clean)
+            JsonIO.write(self.profile.to_dict(), out_dir / Files.PROFILE)
+            profiler.to_markdown(self.profile, out_dir / Files.EDA_REPORT)
             figs = DataVisualizer(schema, self.paths.figures / schema.name).run(clean, self.profile)
             result["strong_features"] = self.profile.strong_features()
             result["overview"] = self.profile.overview
@@ -77,15 +77,9 @@ class DataService:
     @classmethod
     def load_state(cls, processed_dir: Path | str, settings: Settings | None = None) -> "DataService":
         obj = cls(settings=settings)
-        processed_dir = Path(processed_dir)
-        obj.cleaner = DataCleaner.load(processed_dir / cls.CLEANER_FILE, settings)
+        obj.cleaner = DataCleaner.load(Path(processed_dir) / Files.CLEANER_STATE, settings)
         obj.schema = obj.cleaner.schema
         return obj
-
-    def clean_new(self, df: pd.DataFrame) -> pd.DataFrame:
-        if self.cleaner is None:
-            raise RuntimeError("önce run() veya load_state()")
-        return self.cleaner.transform(df)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -94,8 +88,8 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Cuvio veri servisi")
     ap.add_argument("--input", required=True)
     ap.add_argument("--target", required=True)
-    ap.add_argument("--schema", default=None, help="schemas/<ad>.json (isteğe bağlı)")
-    ap.add_argument("--out", default=None)
+    ap.add_argument("--schema", default=None, help="schemas/<ad>.json (verilmezse kolonlar NLP ile analiz edilir)")
+    ap.add_argument("--out", default=None, help=f"çıktı klasörü (varsayılan: data/processed/{DataService.DEFAULT_OUT})")
     ap.add_argument("--no-profile", action="store_true")
     a = ap.parse_args(argv)
     res = DataService().run(a.input, a.target, a.schema, a.out, profile=not a.no_profile)

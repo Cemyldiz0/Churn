@@ -1,18 +1,116 @@
-// Form seçenekleri. Kaynak: ml/src/config.py ve veri setindeki kategoriler.
-export const PROVINCES = ['California', 'Colorado', 'Florida', 'Georgia', 'Illinois', 'New York', 'Texas', 'Washington'];
-export const OCCUPATIONS = ['Doctor', 'Engineer', 'Salesperson', 'Teacher', 'Technician'];
-export const PACKAGES = ['Basic 5GB', 'Social 8GB', 'Standard 10GB', 'Youth 15GB', 'Family 20GB', 'Premium 50GB', 'Unlimited Data', 'Business 100GB'];
-export const CLV_SEGMENTS = ['Costly Customer', 'Basic', 'Silver', 'Gold', 'Platinum', 'VIP'];
-export const DEVICE_TYPES = ['Type 0', 'Type 1', 'Type 2', 'Type 3'];
-export const PEAK_HOURS = ['Night', 'Morning', 'Afternoon', 'Evening'];
-export const SERVICES = ['Voice', 'SMS', 'Data', 'Streaming', 'Social'];
+// Arayüz sabitleri. Veri setine özgü HİÇBİR ad (segment, kolon, paket) burada yok:
+// backend her veri seti için değer KADEMESİNİ (tier) ve hangi modüllerin anlamlı olduğunu (/api/health) bildirir.
 
-// Tekil tahmin formunun varsayılanı (backend şemasındaki medyanlarla aynı)
-export const DEFAULT_CUSTOMER = {
-  customer_type: 0, ind_customer_type: 0, province: 'New York', occupation: 'Technician', age: 38,
-  package: 'Standard 10GB', internet_speed_rate: 2, product_family: 0, contract_type: 0, commitment_lvl: 0,
-  last_month_internet_exceeding: 0, roaming_lvl: 10, add_on: 3, cs_calls_lvl: 2, satisfaction_lvl: 2,
-  call_center_interaction: 0, complain_lvl: 6, customer_device_health: 0, device_type: 2,
-  average_monthly_data_usage_gb: 0.0, peak_usage_hour: 2, most_used_service: 2, next_best_offer: 'Family 20GB',
-  monetary: 0.0, frequency: 1, recency: 78, T: 310, clv_segment: 'Silver',
+// Değer kademesi -> renk. Kademeler backend'deki ValueTiers ile aynıdır (cuvio/core/constants.py).
+export const TIER_COLORS = {
+  top: '#8A5A83', high: '#1E5F74', upper_mid: '#C98A1B', lower_mid: '#6F776F',
+  low: '#C96A2B', unprofitable: '#C8442F', '*': '#9AA19A',
+};
+
+// Davranışsal küme adları (backend: Clusterer, churn oranına göre sıralı) -> renk.
+export const CLUSTER_COLORS = { 'At-Risk': '#C8442F', Watch: '#C98A1B', Stable: '#1E5F74', Loyal: '#3E8E63', Core: '#8A5A83', Niche: '#6F776F' };
+
+// Risk seviyeleri (backend: RiskLevels). Sınırlar /api/health -> risk_bands ile gelir; bunlar yalnızca yedek değerdir.
+export const DEFAULT_RISK_BANDS = { high: 0.6, medium: 0.3 };
+
+// Deney setlerinin okunur adları (backend: Experiments).
+export const EXPERIMENT_LABELS = {
+  core: 'Core (no derived value columns)', with_derived: 'Core + derived columns', behavioral: 'Behavioural (no spending)',
+};
+
+// Bir sayfanın görünmesi için gereken modül bayrakları (/api/health -> modules). Bayraklardan biri doğruysa sayfa görünür.
+export const PAGE_REQUIRES = {
+  explainability: ['explain'],
+  segmentation: ['clusters', 'value'],
+};
+
+export const UPLOAD_ACCEPT = '.xlsx,.xls,.csv';
+
+// Menü grupları: kullanıcının iş akışı sırasıyla.
+export const PAGE_GROUPS = [
+  { id: 'prepare', label: '1 · Prepare data' },
+  { id: 'understand', label: '2 · Understand churn' },
+  { id: 'act', label: '3 · Take action' },
+  { id: 'system', label: 'System' },
+];
+
+// Her sayfanın başındaki yönlendirme: bu sayfa ne işe yarar, burada ne yapılır, sonra nereye gidilir.
+export const PAGE_GUIDE = {
+  datasets: {
+    purpose: 'Bring your customer table in. Everything else in Cuvio works on the dataset you activate here.',
+    steps: ['Upload an Excel or CSV file with one row per customer and a column that says who left.',
+            'Open “Review columns” to check what Cuvio understood, then approve.',
+            'Press Train. When it finishes, the dataset becomes the active one.'],
+    next: { page: 'review', label: 'Review columns' },
+  },
+  review: {
+    purpose: 'Cuvio guessed what each column means. You have the final say before a model is trained.',
+    steps: ['Scan the rows marked low confidence first; fix the role or meaning if it is wrong.',
+            'Switch off columns that should not influence the prediction (e.g. anything known only after the customer left).',
+            'Approve, then go back to Datasets and train.'],
+    next: { page: 'datasets', label: 'Back to Datasets' },
+  },
+  columns: {
+    purpose: 'One chart per column: see which customer attributes go together with churn before trusting any model.',
+    steps: ['Sort by strongest signal to see what separates leavers from stayers.',
+            'Look for surprises: a column that predicts churn almost perfectly usually leaks the answer.',
+            'Note the two or three drivers you want the retention team to act on.'],
+    next: { page: 'dashboard', label: 'Overview' },
+  },
+  dashboard: {
+    purpose: 'The daily picture: how many customers are at risk right now and where the risk sits.',
+    steps: ['Read the high-risk count and the value at risk; that is the size of the problem.',
+            'Compare segments: the cards show where churn is concentrated.',
+            'Use the briefing at the bottom as a starting point for your weekly retention meeting.'],
+    next: { page: 'retention', label: 'Retention plan' },
+  },
+  explainability: {
+    purpose: 'Why customers leave: the factors that push the churn score up or down, overall and per segment.',
+    steps: ['Start with the overall drivers; red pushes risk up, blue pulls it down.',
+            'Switch segment to see whether high-value customers leave for different reasons.',
+            'Turn the top drivers into campaign ideas; drivers you cannot influence (age, region) are for targeting only.'],
+    next: { page: 'segmentation', label: 'Segments' },
+  },
+  segmentation: {
+    purpose: 'Groups of customers who behave alike, so one message does not have to fit everyone.',
+    steps: ['Read each group’s card: size, churn rate and what makes it different.',
+            'Pick the group with high churn and enough customers to be worth a campaign.',
+            'Take that group to the retention plan to see the recommended action and cost.'],
+    next: { page: 'retention', label: 'Retention plan' },
+  },
+  single: {
+    purpose: 'For a call-centre agent or account manager: score one customer and see what to offer.',
+    steps: ['Fill in what you know; anything left empty uses a typical value.',
+            'Read the risk level and the three reasons behind it.',
+            'Use the recommended action; change a field to test “what if we fix this?”.'],
+    next: { page: 'batch', label: 'Score a list' },
+  },
+  batch: {
+    purpose: 'Score a whole customer list at once and hand the riskiest customers to the campaign team.',
+    steps: ['Upload a file with the same columns as the active dataset.',
+            'Filter to high risk and check the top rows look sensible.',
+            'Download the scored file and load it into your CRM or campaign tool.'],
+    next: { page: 'retention', label: 'Retention plan' },
+  },
+  retention: {
+    purpose: 'Who to contact, with what offer, and what it is expected to cost and save.',
+    steps: ['Work from the top of the table: rows are ranked by expected value saved.',
+            'Check the unit cost and uplift figures; they are placeholders until your team enters real ones.',
+            'Use the simulator to test how much an improvement (fewer complaints, higher satisfaction) lowers risk.'],
+    next: { page: 'batch', label: 'Score a list' },
+  },
+  performance: {
+    purpose: 'How far the predictions can be trusted, measured on customers the model never saw.',
+    steps: ['ROC-AUC near 0.5 means guessing; above 0.8 is useful; near 1.0 deserves suspicion of leakage.',
+            'Precision@20% tells you how many of the top-20% riskiest customers really left.',
+            'Compare the two saved models: “behavioural” shows what can be learned without spending data.'],
+    next: { page: 'admin', label: 'Settings' },
+  },
+  admin: {
+    purpose: 'Decide how cautious the alerts should be and which model is in use.',
+    steps: ['Enter what a wasted offer costs and what a lost customer costs.',
+            'Apply the suggested alert threshold, or set your own.',
+            'Switch the active model if you want predictions that ignore spending.'],
+    next: { page: 'dashboard', label: 'Overview' },
+  },
 };

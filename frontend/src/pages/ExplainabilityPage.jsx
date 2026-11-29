@@ -4,10 +4,10 @@ import { useModel } from '../ModelContext';
 import { Card, ErrorBox, Legend, Loading, PageHeader, ShapBars, Tabs } from '../components/ui';
 import { HBarChart, VBarChart } from '../components/charts';
 import InsightCard from '../components/InsightCard';
-import { COLORS, SEGMENT_COLORS, h3, input } from '../theme';
+import { COLORS, h3, input } from '../theme';
 
 export default function ExplainabilityPage() {
-  const { settings, models } = useModel();
+  const { settings, models, segmentColor } = useModel();
   const [model, setModel] = useState('');
   const key = model || settings?.active_model;
   const { data, error, loading } = useApi(() => api.explainGlobal(key), [key]);
@@ -27,7 +27,7 @@ export default function ExplainabilityPage() {
 
   return (
     <div>
-      <PageHeader title="Explainability" subtitle={`SHAP on ${data.n_explained} held-out customers · ${data.label} (${data.algorithm})`}
+      <PageHeader title="Churn drivers" subtitle={`SHAP on ${data.n_explained} held-out customers · ${data.label} (${data.algorithm})`}
         right={<select value={model} onChange={e => setModel(e.target.value)} style={{ ...input, width: 240 }}>
           <option value="">Active model ({settings?.active_model})</option>{models.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}</select>} />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
@@ -43,10 +43,10 @@ export default function ExplainabilityPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
             <h3 style={{ ...h3, margin: 0 }}>Segment-level churn drivers</h3><Tabs options={byOptions} value={curBy} onChange={v => { setBy(v); setSeg(null); }} />
           </div>
-          <div style={{ marginBottom: 14 }}><Tabs options={segs} value={cur} onChange={setSeg} colorOf={s => SEGMENT_COLORS[s] || COLORS.blue} /></div>
+          <div style={{ marginBottom: 14 }}><Tabs options={segs} value={cur} onChange={setSeg} colorOf={s => segmentColor(s, COLORS.blue)} /></div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
             <VBarChart data={segData.map(d => ({ label: d.display, value: d.mean_abs_shap, color: d.mean_shap > 0 ? COLORS.high : COLORS.blue }))} />
-            <div style={{ padding: 16, background: '#F8FAFC', borderRadius: 8, fontSize: 12, color: '#475569', lineHeight: 1.8 }}>
+            <div style={{ padding: 16, background: '#F8F7F2', borderRadius: 8, fontSize: 12, color: '#545C56', lineHeight: 1.8 }}>
               <strong>{curBy}: {cur}</strong><p style={{ margin: '6px 0' }}>Top drivers in this segment (red pushes churn up, blue pulls it down):</p>
               {segData.map(d => <div key={d.feature}>• {d.display} <span style={{ color: d.mean_shap > 0 ? COLORS.high : COLORS.blue }}>({d.mean_shap > 0 ? '+' : ''}{(d.mean_shap * 100).toFixed(1)}%)</span></div>)}
             </div>

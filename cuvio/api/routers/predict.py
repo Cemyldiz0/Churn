@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 
 from ...core.helpers import TableIO
-from ..schemas import PredictRequest, WhatIfRequest
+from ...schemas.api import PredictRequest, WhatIfRequest
 from ..services import ScoringService
 from ..state import AppState
-from .deps import scoring, state
+from .deps import read_upload, scoring, state
 
 router = APIRouter(tags=["predict"])
 
@@ -25,8 +25,9 @@ def whatif(req: WhatIfRequest, svc: ScoringService = Depends(scoring)):
 
 @router.post("/predict/batch")
 async def predict_batch(file: UploadFile = File(...), model: str | None = Query(None), svc: ScoringService = Depends(scoring)):
+    data = await read_upload(file, svc.s.settings.max_upload_mb)
     try:
-        df = TableIO.read_bytes(await file.read(), file.filename or "upload.csv")
+        df = TableIO.read_bytes(data, file.filename or "upload.csv")
     except Exception as e:
         raise HTTPException(400, f"dosya okunamadı: {e}")
     try:

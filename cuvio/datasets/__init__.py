@@ -1,5 +1,6 @@
-from .charts import ChartBuilder, segment_breakdown
+from .charts import ChartBuilder
+from .editor import ManifestEditor
 from .pipeline import DatasetPipeline
 from .store import DatasetStore
 
-__all__ = ["DatasetStore", "DatasetPipeline", "ChartBuilder", "segment_breakdown"]
+__all__ = ["DatasetStore", "DatasetPipeline", "ChartBuilder", "ManifestEditor"]

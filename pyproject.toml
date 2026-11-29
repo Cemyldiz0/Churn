@@ -1,0 +1,34 @@
+[project]
+name = "cuvio"
+version = "2.0.0"
+description = "Customer churn prediction & behavioural insight system (dataset-generic, manifest-driven)"
+requires-python = ">=3.12"
+
+# Bağımlılıklar requirements.txt içinde (Docker imajı da onu kurar); geliştirme araçları requirements-dev.txt içinde.
+
+[tool.ruff]
+line-length = 170
+target-version = "py312"
+extend-exclude = ["frontend", "data", "artifacts", "dist"]
+
+[tool.ruff.lint]
+# F: kullanılmayan import/değişken, tanımsız ad · E9: sözdizimi · I: import sırası · B: yaygın hatalar · UP: eski sözdizimi
+select = ["F", "E9", "I", "B", "UP"]
+ignore = [
+  "B008",   # FastAPI: Depends()/File()/Query() varsayılan argümanda çağrılır
+  "B904",   # HTTPException'ı "from e" olmadan yükseltmek burada bilinçli (iç hata ayrıntısı sızmasın)
+  "B905",   # zip(strict=...) – eşit uzunluk zaten garanti
+  "UP007", "UP045",  # Optional[X] pydantic modellerinde okunur kalsın
+  "UP037",  # tırnaklı dönüş tipleri ("FeatureBuilder") okunur kalsın
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cuvio"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.vulture]
+paths = ["cuvio", "scripts"]
+min_confidence = 70

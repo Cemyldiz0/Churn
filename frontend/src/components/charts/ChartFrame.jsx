@@ -5,15 +5,15 @@ import { COLORS } from '../../theme';
 export const DEFAULT_MARGIN = { top: 12, right: 16, bottom: 36, left: 48 };
 
 export const axisStyle = {
-  stroke: '#CBD5E1', tickStroke: '#CBD5E1',
-  tickLabelProps: () => ({ fill: '#94A3B8', fontSize: 10, fontFamily: 'inherit', textAnchor: 'middle' }),
+  stroke: '#CFD3CB', tickStroke: '#CFD3CB',
+  tickLabelProps: () => ({ fill: '#9AA19A', fontSize: 10, fontFamily: 'inherit', textAnchor: 'middle' }),
 };
-export const leftAxisStyle = { ...axisStyle, tickLabelProps: () => ({ fill: '#94A3B8', fontSize: 10, fontFamily: 'inherit', textAnchor: 'end', dx: -4, dy: 3 }) };
-export const gridStyle = { stroke: '#F1F5F9', strokeDasharray: '3 3' };
+export const leftAxisStyle = { ...axisStyle, tickLabelProps: () => ({ fill: '#9AA19A', fontSize: 10, fontFamily: 'inherit', textAnchor: 'end', dx: -4, dy: 3 }) };
+export const gridStyle = { stroke: '#F0EEE7', strokeDasharray: '3 3' };
 
 export const tooltipStyles = {
   position: 'absolute', pointerEvents: 'none', background: '#fff', border: `1px solid ${COLORS.border}`, borderRadius: 8,
-  padding: '6px 10px', fontSize: 12, color: '#334155', boxShadow: '0 4px 12px rgba(15,23,42,.08)', zIndex: 10, whiteSpace: 'nowrap',
+  padding: '6px 10px', fontSize: 12, color: '#3A423D', boxShadow: '0 4px 12px rgba(15,23,42,.08)', zIndex: 10, whiteSpace: 'nowrap',
 };
 
 /** children({ width, height }) ile çizim; genişlik konteynerden gelir. */

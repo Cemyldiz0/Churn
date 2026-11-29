@@ -1,5 +1,5 @@
 {
-  "_doc": "Data_2025 için elle verilmiş kolon kararları (kaynak: ml/src/config.py). Otomatik manifest bununla karşılaştırılır.",
+  "_doc": "Data_2025 için elle verilmiş kolon kararları. Otomatik manifest bununla karşılaştırılır.",
   "roles": {
     "churn": "target", "customer_id": "id", "prob_0": "leakage", "prob_1": "leakage",
     "clv_emoji": "ignore", "district": "ignore", "cdate": "date",

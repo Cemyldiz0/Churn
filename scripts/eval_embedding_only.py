@@ -1,8 +1,11 @@
 """Sözlük katmanı KAPALIYKEN (kolon adları ontolojide hiç yokmuş gibi) embedding tek başına ne kadar doğru?"""
-import sys, warnings
+import sys
+import warnings
+
 warnings.filterwarnings("ignore"); sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from cuvio.core.helpers import TableIO, TextHelper
 from cuvio.nlp import ColumnAnalyzer
-from cuvio.core.helpers import TableIO
+
 an = ColumnAnalyzer()
 for path in sys.argv[1:]:
     df = TableIO.read(path)
@@ -10,7 +13,7 @@ for path in sys.argv[1:]:
     tgt = ref.target["column"]
     saved = an.lexical.match; an.lexical.match = lambda c: None
     # kolon adının kendisi ifadeler arasında olmasın: o kolonla birebir aynı anahtarlı ifadeleri gömme matrisinden çıkar
-    from cuvio.nlp.profile import key
+    key = TextHelper.key
     import numpy as np
     keys = {key(c) for c in df.columns}
     emb = an.embedding; keep = np.array([key(p) not in keys for c in an.ontology.concepts.values() for p in an.ontology.phrases(c)])

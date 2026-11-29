@@ -109,6 +109,17 @@ def test_train_job_activates_dataset_and_serves_predictions(client, ds):
     assert b.status_code == 200 and b.json()["n_rows"] == 20, b.text
     for path in ("/api/dashboard/summary", "/api/retention/strategies", "/api/metrics", "/api/models", "/api/segments"):
         assert client.get(path).status_code == 200, path
+    # Telco'da CLV kolonu yok: değer harcamadan tahmin edilir, retention kademeleri ona göre çalışır
+    mods = h["modules"]
+    assert mods["value"] and mods["value_estimated"] and not mods["next_best_offer"]
+    dash = client.get("/api/dashboard/summary").json()
+    assert dash["kpis"]["value_column"] == "est_value" and dash["kpis"]["value_estimated"] and len(dash["segments"]) == 4
+    ret = client.get("/api/retention/strategies").json()
+    assert ret["segment_column"] == "est_value_tier" and ret["nbo_distribution_high_risk"] == []
+    assert {r["tier"] for r in ret["matrix"]} <= {"low", "lower_mid", "upper_mid", "high", "top"}
+    assert {r["segment"] for r in ret["matrix"]} == {"Low value", "Mid value", "High value", "Top value"}
+    assert risky["segment"] in {"Low value", "Mid value", "High value", "Top value"} and risky["recommendation"]["matched_tier"] != "*"
+
     d = client.get(f"/api/datasets/{i}/drivers").json()
     assert d["signal_ranking"] and d["trained"] is False       # explain=False: SHAP üretilmedi, sinyal sıralaması var
     assert client.post("/api/datasets/builtin/activate").status_code in (200, 404)
