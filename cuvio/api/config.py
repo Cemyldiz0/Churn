@@ -20,6 +20,7 @@ class ApiConfig:
     rules_path: Path | None = Path(os.environ[Env.RULES]) if os.getenv(Env.RULES) else None    # None = schemas/retention_rules.json
     runtime_dir: Path = Path(EnvHelper.get(Env.RUNTIME))
     datasets_dir: Path = Path(EnvHelper.get(Env.DATASETS))                      # yüklenen veri setleri (registry.db + <id>/)
+    datasets_seed_dir: Path | None = Path(os.environ[Env.DATASETS_SEED]) if os.getenv(Env.DATASETS_SEED) else None    # None = tohumlama yok
     models_dir: Path | None = None            # verilirse modeller buradan okunur (yüklenen veri setleri için)
     dataset_id: str | None = None             # aktif yüklenmiş veri seti; None = gömülü veri seti
     dataset_dir: Path | None = None           # yüklenen veri setinin klasörü (ona özel settings.json burada aranır)

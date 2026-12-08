@@ -8,5 +8,6 @@
 !schemas
 !scripts/model_bundle.py
 !model_bundle.json
+!dataset_seed.json
 **/__pycache__
 **/*.pyc

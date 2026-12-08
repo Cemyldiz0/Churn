@@ -7,6 +7,9 @@ Model paketi: eğitilmiş modeller ve işlenmiş referans veri repo'da tutulmaz,
 Hangi sürümün indirileceği model_bundle.json dosyasında yazar (tag, asset adı, sha256).
 Repo gizliyse (private) indirme için bir GitHub token'ı gerekir: GH_TOKEN ya da GITHUB_TOKEN ortam değişkeni
 (ör. GH_TOKEN=$(gh auth token)). Repo herkese açıksa token gerekmez.
+İkinci bir paket de aynı araçla yönetilir: hazır eğitilmiş örnek veri setleri (dataset_seed.json). Sunucu ilk açılışta
+bunları boş veri seti deposuna kopyalar, böylece Datasets sayfası dolu gelir:
+  python scripts/model_bundle.py --lock dataset_seed.json pack | fetch
 Yalnızca standart kütüphane kullanır: bağımlılıklar kurulmadan önce de çalışır.
 """
 from __future__ import annotations
@@ -33,10 +36,12 @@ class ModelBundle:
     API = "https://api.github.com"
     TOKEN_ENV = ("GH_TOKEN", "GITHUB_TOKEN")
 
-    def __init__(self, root: Path | str | None = None) -> None:
+    def __init__(self, root: Path | str | None = None, lock_file: str | None = None) -> None:
         self.root = Path(root) if root else Path(__file__).resolve().parents[1]
-        self.lock_path = self.root / self.LOCK_FILE
+        self.lock_path = self.root / (lock_file or self.LOCK_FILE)
         self.lock: dict = json.loads(self.lock_path.read_text(encoding="utf-8"))
+        # Paket proje köküne değil bu alt klasöre açılır (ör. tohum veri setleri: çalışan data/datasets'in üzerine yazmasın)
+        self.target = self.root / self.lock["extract_to"] if self.lock.get("extract_to") else self.root
 
     # ── yardımcılar ────────────────────────────────────────────────────────
     @property
@@ -47,7 +52,7 @@ class ModelBundle:
         return f"https://github.com/{self.lock['repo']}/releases/download/{self.lock['tag']}/{self.lock['asset']}"
 
     @property
-    def marker(self) -> Path: return self.root / self.paths[0] / self.MARKER
+    def marker(self) -> Path: return self.target / self.paths[0] / self.MARKER
 
     @classmethod
     def sha256(cls, path: Path) -> str:
@@ -130,14 +135,16 @@ class ModelBundle:
             if bad:
                 raise SystemExit(f"pakette beklenmeyen girdi: {bad[:3]}")
             for rel in self.paths:                       # eski sürümden dosya kalmasın
-                shutil.rmtree(self.root / rel, ignore_errors=True)
-            tar.extractall(self.root, members=members, filter="data")
+                shutil.rmtree(self.target / rel, ignore_errors=True)
+            self.target.mkdir(parents=True, exist_ok=True)
+            tar.extractall(self.target, members=members, filter="data")
 
 
 def main(argv: list[str] | None = None) -> None:
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lock", default=None, help="model_bundle.json yerine başka bir paket tanımı (ör. dataset_seed.json)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("pack", help="yerel dosyalardan paket üret")
     p.add_argument("--out", default="dist")
@@ -145,7 +152,7 @@ def main(argv: list[str] | None = None) -> None:
     f.add_argument("--source", default=None, help="Release yerine yerel dosya ya da başka bir URL")
     f.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
-    bundle = ModelBundle()
+    bundle = ModelBundle(lock_file=a.lock)
     bundle.pack(a.out) if a.cmd == "pack" else bundle.fetch(a.source, a.force)
 
 

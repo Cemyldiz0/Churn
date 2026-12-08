@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from .. import __version__
 from ..core.constants import DatasetStatus
 from ..datasets import DatasetPipeline, DatasetStore
+from ..datasets.seed import seed_datasets
 from .auth import OPEN_PATHS, Auth
 from .config import ApiConfig
 from .routers import ALL
@@ -44,6 +45,7 @@ def create_app(cfg: ApiConfig | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.base_cfg = cfg
+        seed_datasets(cfg.datasets_seed_dir, cfg.datasets_dir)
         app.state.datasets = DatasetStore(cfg.datasets_dir)
         app.state.pipeline = DatasetPipeline(app.state.datasets)
         for d in app.state.datasets.list():          # eğitim işleri bellekte çalışır: yarım kalanı işaretle ki yeniden başlatılabilsin

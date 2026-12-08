@@ -32,6 +32,14 @@ RUN --mount=type=secret,id=gh_token,required=false \
     SECRET="$(cat /run/secrets/gh_token 2>/dev/null || true)"; \
     GH_TOKEN="${SECRET:-$GH_TOKEN}" python scripts/model_bundle.py fetch
 
+# Hazır eğitilmiş örnek veri setleri (Datasets sayfası boş gelmesin). Depo bir volume olduğu için imajda ayrı bir
+# klasöre açılır; uygulama ilk açılışta, depo boşsa buradan kopyalar (bkz. cuvio/datasets/seed.py).
+COPY dataset_seed.json dataset_seed.json
+RUN --mount=type=secret,id=gh_token,required=false \
+    SECRET="$(cat /run/secrets/gh_token 2>/dev/null || true)"; \
+    GH_TOKEN="${SECRET:-$GH_TOKEN}" python scripts/model_bundle.py --lock dataset_seed.json fetch
+ENV CUVIO_DATASETS_SEED=/app/seed/data/datasets
+
 COPY cuvio cuvio
 COPY schemas schemas
 

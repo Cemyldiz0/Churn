@@ -1,0 +1,11 @@
+{
+  "repo": "Cemyldiz0/Churn",
+  "tag": "datasets-v1",
+  "asset": "cuvio-datasets-seed.tar.gz",
+  "extract_to": "seed",
+  "paths": [
+    "data/datasets"
+  ],
+  "sha256": "90695f90a5e0790873256080596c9271e7eba774a5ebcd7b66e413ebee5588d9",
+  "size": 72586554
+}
