@@ -31,6 +31,23 @@ def explain_global(model: str | None = None, s: AppState = Depends(state)):
     return s.explain[key]
 
 
+@router.get("/backtest")
+def backtest(model: str | None = None, a: AnalyticsService = Depends(analytics)):
+    return a.backtest(model)
+
+
+@router.get("/population")
+def population(s: AppState = Depends(state)):
+    return s.population_info()
+
+
+@router.delete("/population")
+def reset_population(s: AppState = Depends(state)):
+    """Drop the uploaded list: action pages go back to the customers of the training table who did not churn."""
+    s.clear_population()
+    return s.population_info()
+
+
 @router.get("/metrics")
 def metrics(s: AppState = Depends(state)):
     return s.metrics

@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { api, useApi } from '../api';
 import { useModel } from '../ModelContext';
-import { Card, ErrorBox, Loading, PageHeader, PriorityBadge, RiskBadge } from '../components/ui';
+import { Card, ErrorBox, Loading, PageHeader, PopulationBar, PriorityBadge, RiskBadge } from '../components/ui';
 import { COLORS, h3, input, label, num, pct, riskColor, riskLevel, td, th } from '../theme';
 
-export default function RetentionPage() {
-  const { settings, models, riskBands, segmentColor } = useModel();
+export default function RetentionPage({ goTo }) {
+  const { settings, models, riskBands, segmentColor, popKey } = useModel();
   const model = settings?.active_model;
-  const { data, error, loading } = useApi(() => api.retention(model), [model]);
+  const { data, error, loading } = useApi(() => api.retention(model), [model, popKey]);
   const schema = useApi(() => api.inputSchema(), []);
   const [ov, setOv] = useState({});
   const [sim, setSim] = useState(null);
@@ -30,6 +30,7 @@ export default function RetentionPage() {
   return (
     <div>
       <PageHeader title="Retention plan" subtitle={`${data.segment_column ? 'Segment × risk' : 'Risk-level'} action matrix (ranked by value saved) and a live what-if simulator on the real model`} />
+      <PopulationBar goTo={goTo} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 16 }}>
         {[['Action cells', rows.length], ['Customers covered', num(rows.reduce((s, r) => s + r.customers, 0))], ['Expected customers saved', num(totSaved)], ['Total campaign cost', '$' + num(totCost)]].map(([l, v]) => (
           <Card key={l} style={{ padding: '14px 18px' }}><div style={{ fontSize: 11, color: COLORS.slate, fontWeight: 600, textTransform: 'uppercase' }}>{l}</div><div style={{ fontSize: 22, fontWeight: 700, color: COLORS.ink }}>{v}</div></Card>))}
@@ -47,8 +48,8 @@ export default function RetentionPage() {
             </tr>))}</tbody></table></div>
         <div style={{ padding: '10px 16px', background: '#FBF6E6', borderTop: '1px solid #EBD79A', fontSize: 12, color: '#74490B' }}>
           {data.assumption_note}
-          {data.value_estimated && ' This dataset has no CLV column: customer value and value tiers are estimated from spend (quartiles), not predicted.'}
-          {!data.value_column && ' This dataset has no value column: "value saved" counts expected customers saved.'}
+          {data.value_estimated && ' Customer value is estimated from spending, because this dataset has no customer-value column.'}
+          {!data.value_column && ' This dataset has no customer-value column, so “value saved” is the expected number of customers kept.'}
         </div>
       </Card>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
@@ -68,9 +69,9 @@ export default function RetentionPage() {
         <Card style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#F8F7F2' }}>
           {sim ? (<>
             <div style={{ display: 'flex', gap: 40, alignItems: 'baseline' }}>
-              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 12, color: COLORS.slate }}>Base</div><div style={{ fontSize: 34, fontWeight: 800, color: '#9AA19A' }}>{pct(sim.base_prob)}</div></div>
+              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 12, color: COLORS.slate }}>Base</div><div style={{ fontSize: 32, fontWeight: 650, letterSpacing: -0.8, color: '#9AA19A' }}>{pct(sim.base_prob)}</div></div>
               <div style={{ fontSize: 24, color: COLORS.slate }}>→</div>
-              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 12, color: COLORS.slate }}>Scenario</div><div style={{ fontSize: 48, fontWeight: 800, color: riskColor(riskLevel(sim.new_prob, riskBands)) }}>{pct(sim.new_prob)}</div></div>
+              <div style={{ textAlign: 'center' }}><div style={{ fontSize: 12, color: COLORS.slate }}>Scenario</div><div style={{ fontSize: 46, fontWeight: 700, letterSpacing: -1.2, color: riskColor(riskLevel(sim.new_prob, riskBands)) }}>{pct(sim.new_prob)}</div></div>
             </div>
             <div style={{ fontSize: 14, fontWeight: 600, color: sim.delta < 0 ? COLORS.low : COLORS.high, marginTop: 8 }}>{sim.delta > 0 ? '+' : ''}{(sim.delta * 100).toFixed(1)} points</div>
             <div style={{ fontSize: 11, color: COLORS.slate, marginTop: 6 }}>model: {sim.model}</div>

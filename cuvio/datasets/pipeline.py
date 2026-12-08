@@ -78,24 +78,24 @@ class DatasetPipeline:
         log: list[str] = []
         keep = lambda msg: log.append(str(msg))
 
-        say(3, "Veri okunuyor")
+        say(3, "Reading data")
         df = self.store.load_raw(ds_id)
         schema = manifest.to_schema()
 
-        say(10, "Temizlik (manifest kurallarıyla)")
+        say(10, "Cleaning (manifest rules)")
         cleaner = DataCleaner(schema, settings)
         clean = cleaner.fit_transform(df)
         clean.to_parquet(processed / Files.CLEAN, index=False)
         cleaner.save(processed / Files.CLEANER_STATE)
         schema.to_json(processed / Files.SCHEMA)
 
-        say(18, "İstatistiksel sinyal testleri")
+        say(18, "Statistical signal tests")
         try:
             JsonIO.write(DataProfiler(schema, settings).run(clean).to_dict(), processed / Files.PROFILE)
         except Exception as e:                       # testler raporlama içindir; eğitimi durdurmaz
             keep(f"[uyarı] sinyal testleri atlandı: {e}")
 
-        say(25, "Özellik üretimi")
+        say(25, "Feature engineering")
         builder = FeatureBuilder(schema, settings=settings)
         feats = builder.fit_transform(clean)
         feats.to_parquet(processed / Files.FEATURES, index=False)
@@ -104,25 +104,25 @@ class DatasetPipeline:
                       "experiments": {e: len(builder.feature_columns(feats, e)) for e in Experiments.ALL}},
                      processed / Files.FEATURE_SUMMARY)
 
-        say(32, "Model eğitimi")
+        say(32, "Model training")
         from ..modeling.service import ModelingService
         state = {"pct": 32}
         def model_log(msg):
             keep(msg)
             if str(msg).startswith("  "):            # her eğitilen model için ilerlet
-                state["pct"] = min(72, state["pct"] + (4 if compare else 13)); say(state["pct"], "Model eğitimi")
+                state["pct"] = min(72, state["pct"] + (4 if compare else 13)); say(state["pct"], "Model training")
         paths = Paths()
         metrics = ModelingService(paths, settings).run(processed, compare=compare, quick=quick, mlflow=False,
                                                             log=model_log, models_dir=models)
 
         if explain:
-            say(75, "Açıklanabilirlik (SHAP)")
+            say(75, "Explainability (SHAP)")
             try:
                 from ..explain.service import ExplainService
                 ExplainService(paths, settings).run(processed, log=keep, models_dir=models)
             except Exception as e:
                 keep(f"[uyarı] SHAP atlandı: {e}")
-            say(92, "Segmentasyon")
+            say(92, "Segmentation")
             try:
                 from ..segmentation.service import SegmentationService
                 SegmentationService(paths, settings).run(processed, log=keep, models_dir=models)
@@ -135,7 +135,7 @@ class DatasetPipeline:
                    "registry": {k: {"algorithm": v["algorithm"], "experiment": v["experiment"], "test": v["test"]} for k, v in metrics["registry"].items()},
                    "log": log[-80:]}
         self.store.write_json(ds_id, Files.TRAINING, summary)
-        say(100, "Tamamlandı")
+        say(100, "Done")
         return summary
 
     # ── arka plan işi ──────────────────────────────────────────────────────
@@ -145,7 +145,7 @@ class DatasetPipeline:
             raise RuntimeError("bu veri seti için eğitim zaten sürüyor")
         if not self.store.manifest(ds_id).approved:
             raise ValueError("manifest onaylanmamış")
-        job = {"state": "running", "percent": 0, "step": "Sırada", "started_at": datetime.now().isoformat(timespec="seconds")}
+        job = {"state": "running", "percent": 0, "step": "Queued", "started_at": datetime.now().isoformat(timespec="seconds")}
         self.store.update(ds_id, status=DatasetStatus.TRAINING, job=job, error=None)
 
         def progress(pct: int, step: str) -> None:
@@ -155,13 +155,13 @@ class DatasetPipeline:
         def run() -> None:
             try:
                 summary = self.train(ds_id, progress=progress, **opts)
-                job.update(state="done", percent=100, step="Tamamlandı", finished_at=datetime.now().isoformat(timespec="seconds"),
+                job.update(state="done", percent=100, step="Done", finished_at=datetime.now().isoformat(timespec="seconds"),
                            registry=summary["registry"])
                 self.store.update(ds_id, status=DatasetStatus.TRAINED, job=job)
                 if on_done:
                     on_done(ds_id)
             except Exception as e:
-                job.update(state="failed", step="Hata", error=str(e)[:500], finished_at=datetime.now().isoformat(timespec="seconds"))
+                job.update(state="failed", step="Error", error=str(e)[:500], finished_at=datetime.now().isoformat(timespec="seconds"))
                 self.store.update(ds_id, status=DatasetStatus.FAILED, job=job, error=str(e)[:500])
                 self.store.write_json(ds_id, Files.TRAINING_ERROR, {"error": str(e), "traceback": traceback.format_exc()})
 

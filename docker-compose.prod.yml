@@ -1,0 +1,75 @@
+# Cuvio – sunucuda (canlı ortam) çalıştırma. Yerel kullanım için docker-compose.yml yeterlidir.
+#
+#   GH_TOKEN=<github token> docker compose -f docker-compose.prod.yml up -d --build
+#
+# Aynı klasörde bir .env dosyası gerekir (bkz. .env.example):
+#   CUVIO_AUTH_USER=...            giriş kullanıcı adı
+#   CUVIO_AUTH_PASSWORD=...        giriş parolası (zorunlu: yoksa bu dosya çalışmayı reddeder)
+#   ANTHROPIC_API_KEY=...          isteğe bağlı: yoksa yapay zekâ özetleri şablon metne düşer
+#   CUVIO_DOMAIN=cuvio.ornek.com   isteğe bağlı: verilirse HTTPS sertifikası otomatik alınır;
+#                                  verilmezse site sunucunun IP adresinden düz HTTP ile açılır
+#
+# Dışarıya yalnızca Caddy açılır (80 / 443). API ve arayüz konteynerleri internetten doğrudan erişilemez.
+# GH_TOKEN yalnızca build sırasında model paketini gizli repodan indirmek için kullanılır; imaja yazılmaz.
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }       # loglar diski doldurmasın
+
+services:
+  backend:
+    build:
+      context: .
+      secrets:
+        - gh_token
+    image: cuvio-backend
+    # Vekil arkasında gerçek ziyaretçi adresi ve HTTPS bilgisi başlıklardan okunur (giriş kilidi + Secure çerez için).
+    # Tek işçi: eğitim işleri ve aktif veri seti süreç belleğinde tutulur.
+    command: ["uvicorn", "cuvio.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      CUVIO_AUTH_PASSWORD: ${CUVIO_AUTH_PASSWORD:?.env dosyasinda CUVIO_AUTH_PASSWORD tanimli olmali}
+    expose: ["8000"]
+    volumes:
+      - cuvio-datasets:/app/data/datasets         # yüklenen veri setleri + onlara eğitilen modeller kalıcı
+      - cuvio-runtime:/app/artifacts/runtime      # eşik / aktif model ayarı + skorlanmış dosyalar kalıcı
+    restart: unless-stopped
+    logging: *logging
+
+  frontend:
+    build:
+      context: ./frontend
+    image: cuvio-frontend
+    expose: ["80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    image: caddy:2.8-alpine
+    # CUVIO_DOMAIN verilmişse o alan adı için Let's Encrypt sertifikası alır ve HTTP'yi HTTPS'e yönlendirir.
+    command: ["caddy", "reverse-proxy", "--from", "${CUVIO_DOMAIN:-:80}", "--to", "frontend:80"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data                          # sertifikalar: yeniden başlatmada tekrar istenmesin
+      - caddy-config:/config
+    depends_on:
+      - frontend
+    restart: unless-stopped
+    logging: *logging
+
+secrets:
+  gh_token:
+    environment: GH_TOKEN
+
+volumes:
+  cuvio-datasets:
+  cuvio-runtime:
+  caddy-data:
+  caddy-config:

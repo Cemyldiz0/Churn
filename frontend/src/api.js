@@ -2,10 +2,13 @@
 // Endpoint sözleşmesi: cuvio/api/routers/ + cuvio/schemas/api.py
 
 const BASE = '/api';
+export const UNAUTHORIZED_EVENT = 'cuvio:unauthorized';
 
 async function request(path, options = {}) {
   const res = await fetch(BASE + path, options);
   if (!res.ok) {
+    // session missing or expired: the app shell listens for this and shows the sign-in screen
+    if (res.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     let detail = res.statusText;
     try { detail = (await res.json()).detail ?? detail; } catch { /* body yok */ }
     throw new Error(`${res.status}: ${detail}`);
@@ -18,18 +21,27 @@ const json = (method, body) => ({
 });
 
 export const api = {
+  // Oturum: { required, authenticated, user }. Çerezi sunucu yazar (HttpOnly).
+  me: () => request('/auth/me'),
+  login: (username, password) => request('/auth/login', json('POST', { username, password })),
+  logout: () => request('/auth/logout', { method: 'POST' }),
+
   health: () => request('/health'),
   models: () => request('/models'),
   inputSchema: () => request('/schema/input'),
 
   predict: (customer, model) => request('/predict', json('POST', { customer, model })),
   whatif: (customer, overrides, model) => request('/whatif', json('POST', { customer, overrides, model })),
-  predictBatch: (file, model) => {
+  predictBatch: (file, useAsCurrent = false, model) => {
     const fd = new FormData();
     fd.append('file', file);
-    const q = model ? `?model=${model}` : '';
-    return request(`/predict/batch${q}`, { method: 'POST', body: fd });
+    const q = new URLSearchParams({ use_as_current: useAsCurrent, ...(model ? { model } : {}) });
+    return request(`/predict/batch?${q}`, { method: 'POST', body: fd });
   },
+  customer: (id, jobId, model) => request(`/customers/${encodeURIComponent(id)}?${new URLSearchParams({ ...(jobId ? { job_id: jobId } : {}), ...(model ? { model } : {}) })}`),
+  job: (jobId) => request(`/jobs/${jobId}`),
+  showJobEverywhere: (jobId, on) => request(`/jobs/${jobId}/current?on=${on}`, { method: 'PUT' }),
+  discardJob: (jobId) => request(`/jobs/${jobId}`, { method: 'DELETE' }),
   jobDownloadUrl: (jobId) => `${BASE}/jobs/${jobId}/download`,
 
   dashboard: (model) => request(`/dashboard/summary${model ? `?model=${model}` : ''}`),
@@ -37,6 +49,8 @@ export const api = {
   segments: (model) => request(`/segments${model ? `?model=${model}` : ''}`),
   retention: (model) => request(`/retention/strategies${model ? `?model=${model}` : ''}`),
   metrics: () => request('/metrics'),
+  backtest: (model) => request(`/backtest${model ? `?model=${model}` : ''}`),
+  resetPopulation: () => request('/population', { method: 'DELETE' }),
 
   optimizeThreshold: (fp_cost, fn_cost, model) => request('/optimize/threshold', json('POST', { fp_cost, fn_cost, model })),
   insights: (scope, payload, model, language = 'en') => request('/insights', json('POST', { scope, payload, model, language })),

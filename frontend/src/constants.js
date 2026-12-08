@@ -58,10 +58,10 @@ export const PAGE_GUIDE = {
     next: { page: 'dashboard', label: 'Overview' },
   },
   dashboard: {
-    purpose: 'The daily picture: how many customers are at risk right now and where the risk sits.',
+    purpose: 'The daily picture: how many of your current customers are at risk and where the risk sits. Customers who already left are not counted.',
     steps: ['Read the high-risk count and the value at risk; that is the size of the problem.',
-            'Compare segments: the cards show where churn is concentrated.',
-            'Use the briefing at the bottom as a starting point for your weekly retention meeting.'],
+            'Compare segments, then work through the “Contact first” list.',
+            'Upload a fresh customer list on “Score a list” whenever you want this page to reflect today.'],
     next: { page: 'retention', label: 'Retention plan' },
   },
   explainability: {
@@ -89,7 +89,7 @@ export const PAGE_GUIDE = {
     purpose: 'Score a whole customer list at once and hand the riskiest customers to the campaign team.',
     steps: ['Upload a file with the same columns as the active dataset.',
             'Filter to high risk and check the top rows look sensible.',
-            'Download the scored file and load it into your CRM or campaign tool.'],
+            'Open a customer or select a group for advice, then save the results to your computer. Tick “Show this list on Overview, Segments and Retention plan” when those pages should switch to this list.'],
     next: { page: 'retention', label: 'Retention plan' },
   },
   retention: {
@@ -101,8 +101,8 @@ export const PAGE_GUIDE = {
   },
   performance: {
     purpose: 'How far the predictions can be trusted, measured on customers the model never saw.',
-    steps: ['ROC-AUC near 0.5 means guessing; above 0.8 is useful; near 1.0 deserves suspicion of leakage.',
-            'Precision@20% tells you how many of the top-20% riskiest customers really left.',
+    steps: ['Start with the capacity slider: how many leavers you reach for the number of customers you can contact.',
+            'ROC-AUC near 0.5 means guessing; above 0.8 is useful; near 1.0 deserves suspicion of leakage.',
             'Compare the two saved models: “behavioural” shows what can be learned without spending data.'],
     next: { page: 'admin', label: 'Settings' },
   },

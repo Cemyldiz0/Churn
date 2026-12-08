@@ -1,6 +1,9 @@
-import { useState } from 'react';
-import { BarChart3, Brain, Columns3, Database, LayoutDashboard, Layers, ListChecks, Settings, Shield, User, Users } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { BarChart3, Brain, Columns3, Database, LayoutDashboard, Layers, ListChecks, LogOut, Settings, Shield, User, Users } from 'lucide-react';
+import { api, UNAUTHORIZED_EVENT } from './api';
 import { ModelProvider, useModel } from './ModelContext';
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import SinglePredictionPage from './pages/SinglePredictionPage';
 import BatchPredictionPage from './pages/BatchPredictionPage';
@@ -13,6 +16,7 @@ import DatasetsPage from './pages/DatasetsPage';
 import ColumnReviewPage from './pages/ColumnReviewPage';
 import ColumnAnalysisPage from './pages/ColumnAnalysisPage';
 import { ErrorBox, PageGuide } from './components/ui';
+import Logo from './components/Logo';
 import { PAGE_GROUPS, PAGE_REQUIRES } from './constants';
 import { COLORS, SHELL } from './theme';
 
@@ -31,18 +35,22 @@ const PAGES = [
   { id: 'admin', label: 'Settings', icon: Settings, component: AdminPage, group: 'system' },
 ];
 
-function Brand() {
+function Brand({ onHome }) {
   return (
-    <div style={{ padding: '22px 20px 18px', display: 'flex', alignItems: 'center', gap: 10 }}>
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-        <rect width="28" height="28" rx="6" fill={COLORS.blue} />
-        <path d="M7 9.5h9.5a4.5 4.5 0 0 1 0 9H12" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M14.5 15.5 11.5 18.5l3 3" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <div>
-        <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: -0.2, color: COLORS.ink }}>Cuvio</div>
-        <div style={{ fontSize: 11, color: SHELL.muted }}>Customer retention</div>
-      </div>
+    <button onClick={onHome} title="Home page" style={{ display: 'block', width: '100%', padding: '22px 20px 16px', border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
+      <Logo />
+    </button>
+  );
+}
+
+function Account({ user, onSignOut }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', borderTop: `1px solid ${COLORS.border}`, fontSize: 12.5 }}>
+      <User size={15} color={SHELL.muted} style={{ flexShrink: 0 }} />
+      <span style={{ flex: 1, color: COLORS.ink, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user}</span>
+      <button onClick={onSignOut} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', border: `1px solid ${COLORS.border}`, borderRadius: 6, background: '#fff', color: SHELL.text, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+        <LogOut size={13} />Sign out
+      </button>
     </div>
   );
 }
@@ -83,7 +91,7 @@ function NavItem({ page, active, disabled, onClick }) {
   return (
     <button disabled={disabled} title={disabled ? 'Train and activate a dataset first' : undefined} onClick={onClick}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 12px', border: 'none', borderRadius: 6, textAlign: 'left',
+      style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 12px', border: 'none', borderRadius: 8, textAlign: 'left',
         cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1, fontSize: 13.5, fontFamily: 'inherit',
         fontWeight: active ? 600 : 450, color: active ? COLORS.blue : SHELL.text,
         background: active ? SHELL.activeBg : hover && !disabled ? SHELL.hoverBg : 'transparent',
@@ -93,9 +101,11 @@ function NavItem({ page, active, disabled, onClick }) {
   );
 }
 
-function Shell() {
+function Shell({ user, onSignOut, onHome }) {
   const [activePage, setActivePage] = useState('dashboard');
   const [picked, setPicked] = useState(null);
+  const [customerId, setCustomerId] = useState(null);      // customer opened from a list: 'Score a customer' loads it
+  const goTo = (p, id = null) => { setCustomerId(id); setActivePage(p); };
   const { error, health, modules } = useModel();
   // Veri seti sayfalarının üzerinde çalıştığı veri seti: kullanıcının seçtiği, yoksa şu an servis edilen
   const datasetId = picked ?? health?.dataset_id ?? null;
@@ -107,8 +117,8 @@ function Shell() {
   const Active = pages.find(p => p.id === page)?.component || DashboardPage;
   return (
     <div style={{ display: 'flex', height: '100vh', fontFamily: SHELL.font, background: SHELL.pageBg, color: COLORS.ink }}>
-      <aside style={{ width: 248, background: SHELL.sidebarBg, borderRight: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
-        <Brand />
+      <aside style={{ width: 256, background: SHELL.sidebarBg, borderRight: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+        <Brand onHome={onHome} />
         <nav style={{ flex: 1, overflowY: 'auto', padding: '4px 12px 12px' }}>
           {PAGE_GROUPS.map(g => {
             const items = pages.filter(p => p.group === g.id);
@@ -117,25 +127,56 @@ function Shell() {
               <div key={g.id} style={{ marginTop: 14 }}>
                 <div style={{ padding: '0 12px 6px', fontSize: 10.5, fontWeight: 600, letterSpacing: 0.7, textTransform: 'uppercase', color: SHELL.muted }}>{g.label}</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  {items.map(p => <NavItem key={p.id} page={p} active={page === p.id} disabled={noModel && !p.always} onClick={() => setActivePage(p.id)} />)}
+                  {items.map(p => <NavItem key={p.id} page={p} active={page === p.id} disabled={noModel && !p.always} onClick={() => goTo(p.id)} />)}
                 </div>
               </div>
             );
           })}
         </nav>
         <div style={{ padding: '14px 20px 18px', borderTop: `1px solid ${COLORS.border}` }}><SystemStatus /></div>
+        {user && <Account user={user} onSignOut={onSignOut} />}
       </aside>
-      <main style={{ flex: 1, overflow: 'auto', padding: '26px 32px 40px' }}>
-        <div style={{ maxWidth: 1320, margin: '0 auto' }}>
+      <main style={{ flex: 1, overflow: 'auto', padding: '30px 36px 48px' }}>
+        <div key={page} className="page-in" style={{ maxWidth: 1320, margin: '0 auto' }}>
           {error && <div style={{ marginBottom: 16 }}><ErrorBox error={`The server is not reachable (${error}). Start it with: uvicorn cuvio.api.app:app --port 8000`} /></div>}
-          <PageGuide page={page} goTo={setActivePage} available={pages.map(p => p.id)} />
-          <Active datasetId={datasetId} setDatasetId={setPicked} goTo={setActivePage} />
+          <PageGuide page={page} goTo={goTo} available={pages.map(p => p.id)} />
+          <Active datasetId={datasetId} setDatasetId={setPicked} goTo={goTo} customerId={customerId} />
         </div>
       </main>
     </div>
   );
 }
 
+// Üç ekran, adres çubuğundaki hash ile: '' ana sayfa · '#/login' giriş · '#/app' uygulama. Yenilemede ve geri tuşunda korunur.
+const ROUTES = { '#/login': 'login', '#/app': 'app' };
+function useRoute() {
+  const read = () => ROUTES[window.location.hash] ?? 'home';
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const onChange = () => setRoute(read());
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  const go = useCallback((r) => { window.location.hash = r === 'home' ? '' : `/${r}`; window.scrollTo(0, 0); }, []);
+  return [route, go];
+}
+
 export default function App() {
-  return <ModelProvider><Shell /></ModelProvider>;
+  const [route, go] = useRoute();
+  const [auth, setAuth] = useState(null);               // null = henüz soruluyor
+  useEffect(() => {
+    // Sunucuya ulaşılamıyorsa kabuk açılır ve kendi "server offline" uyarısını gösterir.
+    api.me().then(setAuth).catch(() => setAuth({ required: false, authenticated: true, user: null }));
+    const expired = () => setAuth({ required: true, authenticated: false, user: null });
+    window.addEventListener(UNAUTHORIZED_EVENT, expired);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, expired);
+  }, []);
+  const signedIn = !!auth?.authenticated;
+
+  // Ana sayfadan giriş her zaman giriş ekranından geçer: açık bir oturum olsa bile kullanıcı adı ve parola yeniden sorulur.
+  if (route === 'home') return <LandingPage signedIn={false} onEnter={() => go('login')} />;
+  if (!auth) return <div style={{ height: '100vh', background: SHELL.pageBg }} />;
+  if (route === 'login' || !signedIn) return <LoginPage onSignedIn={(a) => { setAuth(a); go('app'); }} onBack={() => go('home')} />;
+  const signOut = async () => { try { await api.logout(); } catch { /* çerez zaten geçersiz olabilir */ } setAuth(a => ({ ...a, authenticated: false, user: null })); go('home'); };
+  return <ModelProvider><Shell user={auth.required ? auth.user : null} onSignOut={signOut} onHome={() => go('home')} /></ModelProvider>;
 }

@@ -1,5 +1,6 @@
 {
-  "_note": "Assumption table: unit costs and expected retention uplift are placeholders to be set by the business team. Rules are keyed by VALUE TIER, not by segment name: a dataset's segments are mapped to tiers through 'aliases' (known labels) or, failing that, by their rank from lowest to highest value. Tier '*' applies when no segment information exists.",
+  "_note": "Unit costs and expected uplift are example figures, not measured results. Replace them with your own campaign costs and success rates before relying on the totals.",
+  "_doc": "For maintainers (not shown in the app). Rules are keyed by VALUE TIER, not by segment name: a dataset's segments are mapped to tiers through 'aliases' (known labels) or, failing that, by their rank from lowest to highest value. Tier '*' applies when no segment information exists.",
   "aliases": {"vip": "top", "platinum": "high", "gold": "upper_mid", "silver": "lower_mid", "bronze": "low", "basic": "low", "costly customer": "unprofitable"},
   "rules": [
     {"tier": "top", "risk_level": "High", "action": "Dedicated account manager call + loyalty bonus", "cost": 250, "expected_retention_uplift": 0.45, "priority": "Critical"},

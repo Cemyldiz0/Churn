@@ -11,10 +11,12 @@ from datetime import date
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 from ..core.config import Settings
 from ..core.constants import Derived, Files, InputGroups, Labels, ModelKeys, Roles
-from ..core.helpers import JsonIO
+from ..core.helpers import JsonIO, TableIO
 from ..data.service import DataService
 from ..explain.naming import FeatureNamer
 from ..explain.shap_explainer import ShapExplainer
@@ -26,6 +28,7 @@ from ..retention import RetentionRules, RiskBander
 from ..schemas import DatasetSchema
 from .config import ApiConfig
 from .jobs import BatchJobStore
+from .population import PopulationStore
 from .settings_store import SettingsStore
 
 
@@ -73,6 +76,13 @@ class AppState:
         self.insights = InsightEngine()
 
         self._scores: dict[str, np.ndarray] = {}
+        self._oof: dict[str, np.ndarray] = {}
+        self._current_scores: dict[str, np.ndarray] = {}
+        self._default_current: dict[str, tuple] = {}
+        self._ref_ids: pd.Series | None = None
+        self.population_version = 0          # bumped whenever the current-customer list changes (cache key for derived results)
+        self.population_store = PopulationStore(self.cfg.runtime_dir / "population")
+        self._uploaded: tuple[pd.DataFrame, dict] | None = self._load_uploaded()
         self._explainers: dict[str, ShapExplainer] = {}
         self._defaults = self._learn_defaults()
 
@@ -98,6 +108,101 @@ class AppState:
         if key not in self._scores:
             self._scores[key] = self.models[key].predict_proba(self.reference)
         return self._scores[key]
+
+    # ── current customers (the population the action pages work on) ────────
+    def _model_stamp(self) -> str:
+        return "|".join(f"{k}:{b.trained_at}" for k, b in sorted(self.models.items()))
+
+    def _load_uploaded(self) -> tuple[pd.DataFrame, dict] | None:
+        got = self.population_store.load()
+        if got and got[1].get("model_stamp") != self._model_stamp():      # scored for models that were since retrained
+            self.population_store.clear()
+            return None
+        return got
+
+    def oof_scores(self, key: str) -> np.ndarray:
+        """Out-of-fold probability for every row of the training table: each customer is scored by a model that never saw
+        them. In-sample scores would be near 0 for customers the model was told stayed. Cached on disk per trained model."""
+        if key not in self._oof:
+            b = self.models[key]
+            path = self.cfg.runtime_dir / f"oof_{key}.npz"
+            if path.exists():
+                z = np.load(path, allow_pickle=False)
+                if str(z["stamp"]) == b.trained_at and len(z["p"]) == len(self.reference):
+                    self._oof[key] = z["p"]
+            if key not in self._oof:
+                y = self.reference[self.schema.target].to_numpy()
+                folds = max(2, min(self.settings.cv_folds, int(np.bincount(y.astype(int)).min())))
+                cv = StratifiedKFold(folds, shuffle=True, random_state=self.settings.random_state)
+                p = cross_val_predict(clone(b.pipeline), self.reference[b.features], y, cv=cv, method="predict_proba")[:, 1]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                np.savez(path, p=p, stamp=np.array(b.trained_at))
+                self._oof[key] = p
+        return self._oof[key]
+
+    def _reference_ids(self) -> pd.Series:
+        """Customer id of every training row. Cleaning drops the id column (it is not a feature) but keeps the row order,
+        so ids are read once from the raw file and cached. Falls back to the row number when there is no usable id."""
+        if self._ref_ids is None:
+            n = len(self.reference)
+            ids = [f"Row {i + 1}" for i in range(n)]
+            cache = self.cfg.runtime_dir / "reference_ids.json"
+            id_col = self.schema.id_column
+            try:
+                folder, stem = (self.cfg.dataset_dir, "raw") if self.cfg.dataset_dir else (self.cfg.paths.data_raw, self.cfg.dataset.lower())
+                raw = next((p for p in sorted(folder.iterdir()) if p.is_file() and p.stem.lower() == stem), None) if id_col else None
+                if raw:
+                    stamp = raw.stat().st_mtime_ns                       # the cache follows the raw file: edit the file, ids are re-read
+                    got = JsonIO.read(cache) if cache.exists() else {}
+                    if isinstance(got, dict) and got.get("stamp") == stamp and len(got.get("ids", [])) == n:
+                        ids = got["ids"]
+                    else:
+                        df = TableIO.read(raw)
+                        if len(df) == n and id_col in df:
+                            ids = df[id_col].astype(str).tolist()
+                            JsonIO.write({"stamp": stamp, "ids": ids}, cache)
+            except Exception:                              # the id is a label only; never block the page for it
+                pass
+            self._ref_ids = pd.Series(ids, index=self.reference.index)
+        return self._ref_ids
+
+    def _stayers(self) -> np.ndarray:
+        stay = (self.reference[self.schema.target] == 0).to_numpy()
+        return stay if stay.any() else np.ones(len(self.reference), dtype=bool)
+
+    def current(self, key: str) -> tuple[pd.DataFrame, np.ndarray, pd.Series]:
+        """(feature frame, churn probability, display id) of the customers who can still be acted on."""
+        if self._uploaded is not None:
+            df = self._uploaded[0]
+            if key not in self._current_scores:
+                self._current_scores[key] = self.models[key].predict_proba(df)
+            return df, self._current_scores[key], df[PopulationStore.ID].astype(str)
+        if key not in self._default_current:
+            stay = self._stayers()
+            df = self.reference.loc[stay]
+            self._default_current[key] = (df, self.oof_scores(key)[stay], self._reference_ids().loc[df.index])
+        return self._default_current[key]
+
+    def population_info(self) -> dict:
+        history = {"customers": int(len(self.reference)), "churned": int(self.reference[self.schema.target].sum())}
+        if self._uploaded is not None:
+            m = self._uploaded[1]
+            return {"source": "uploaded", "customers": int(len(self._uploaded[0])), "filename": m.get("filename"),
+                    "created_at": m.get("created_at"), "job_id": m.get("job_id"), "history": history}
+        return {"source": "training", "customers": int(self._stayers().sum()), "filename": None,
+                "created_at": next(iter(self.models.values())).trained_at, "job_id": None, "history": history}
+
+    def set_population(self, features: pd.DataFrame, ids: list[str], meta: dict) -> None:
+        meta = self.population_store.save(features, ids, {**meta, "model_stamp": self._model_stamp()})
+        self._uploaded = (self.population_store.load()[0], meta)
+        self._current_scores.clear()
+        self.population_version += 1
+
+    def clear_population(self) -> None:
+        self.population_store.clear()
+        self._uploaded = None
+        self._current_scores.clear()
+        self.population_version += 1
 
     def explainer(self, key: str) -> ShapExplainer:
         if key not in self._explainers:

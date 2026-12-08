@@ -267,4 +267,6 @@ class Env:
     PROCESSED = ("CUVIO_PROCESSED", "data/processed/v2")
     RUNTIME = ("CUVIO_RUNTIME", "artifacts/runtime")
     DATASETS = ("CUVIO_DATASETS", "data/datasets")
+    AUTH_USER = ("CUVIO_AUTH_USER", "admin")                     # giriş kullanıcı adı
+    AUTH_PASSWORD = "CUVIO_AUTH_PASSWORD"                        # giriş parolası; boşsa oturum kapalı, API herkese açık
     CORS = ("CUVIO_CORS", "http://localhost:5173,http://127.0.0.1:5173")

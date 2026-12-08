@@ -11,10 +11,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .. import __version__
 from ..core.constants import DatasetStatus
 from ..datasets import DatasetPipeline, DatasetStore
+from .auth import OPEN_PATHS, Auth
 from .config import ApiConfig
 from .routers import ALL
 from .runtime import Runtime
@@ -53,8 +55,22 @@ def create_app(cfg: ApiConfig | None = None) -> FastAPI:
     app = FastAPI(title="Cuvio API", version=__version__, lifespan=lifespan, default_response_class=SafeJSONResponse,
                   description="Customer churn prediction & behavioural insight API (dataset-generic, manifest-driven)")
     app.add_middleware(CORSMiddleware, allow_origins=list(cfg.cors_origins), allow_methods=["*"], allow_headers=["*"])
+    app.state.auth = Auth(cfg.auth_user, cfg.auth_password)
+
+    @app.middleware("http")
+    async def require_session(request, call_next):
+        path = request.url.path
+        if (path.startswith("/api/") and not path.startswith(OPEN_PATHS) and request.method != "OPTIONS"
+                and not app.state.auth.authenticated(request)):
+            return JSONResponse({"detail": "Sign in to continue."}, status_code=401)
+        return await call_next(request)
+
     for r in ALL:
         app.include_router(r, prefix="/api")
+    # Derlenmiş arayüz varsa (cd frontend && npm run build) aynı porttan sunulur: tek süreç, tek adres.
+    ui = cfg.paths.root / "frontend" / "dist"
+    if (ui / "index.html").exists():
+        app.mount("/", StaticFiles(directory=ui, html=True), name="ui")
     return app
 
 

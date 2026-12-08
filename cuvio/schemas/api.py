@@ -31,7 +31,7 @@ class ThresholdOptRequest(BaseModel):
 
 
 class InsightRequest(BaseModel):
-    scope: Literal["executive", "customer", "segment"]
+    scope: Literal["executive", "customer", "segment", "group"]
     payload: dict[str, Any] = Field(default_factory=dict)
     model: Optional[str] = None
     language: Literal["en", "tr"] = "en"

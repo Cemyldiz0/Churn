@@ -24,6 +24,13 @@ class InsightService:
             prof = next((x for x in self.a.dashboard(key).get("segments", []) if str(x.get("segment")) == seg), {})
             drivers = self.s.explain.get(key, {}).get("segment_importance", {}).get(self.s.segment_column or "", {}).get(seg, [])
             ctx = ContextBuilder.segment(label, seg, prof, drivers, self.s.recommend(seg, RiskLevels.HIGH)["action"])
+        elif scope == "group":
+            from .scoring import ScoringService
+            try:
+                g = ScoringService(self.s).group(key, payload.get("job_id"), payload.get("ids"), payload.get("risk_level"))
+            except FileNotFoundError:
+                raise ValueError("Scored list not found; upload the file again.")
+            ctx = ContextBuilder.group(label, g, self.s.rules.note)
         else:
             raise ValueError(f"unknown scope: {scope}")
         out = self.s.insights.generate(scope, ctx, language)

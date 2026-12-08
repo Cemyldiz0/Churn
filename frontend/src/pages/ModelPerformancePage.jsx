@@ -2,9 +2,54 @@ import { useState } from 'react';
 import { CheckCircle } from 'lucide-react';
 import { api, useApi } from '../api';
 import { Card, ErrorBox, Loading, PageHeader, Tabs } from '../components/ui';
-import { LineChart } from '../components/charts';
+import { LineChart, TrendChart } from '../components/charts';
+import { useModel } from '../ModelContext';
 import { EXPERIMENT_LABELS as EXP_LABEL } from '../constants';
-import { COLORS, h3, num, pct, td, th } from '../theme';
+import { COLORS, h3, label, num, pct, td, th } from '../theme';
+
+/** The track record in the customer's own terms: "we can contact N people" -> how many real leavers that reaches. */
+function Capacity() {
+  const { settings, popKey } = useModel();
+  const model = settings?.active_model;
+  const { data } = useApi(() => api.backtest(model), [model, popKey]);
+  const [share, setShare] = useState(20);
+  if (!data) return null;
+  const g = data.gain[share - 1], base = data.leavers / data.n_test;
+  const stat = (l, v, sub, c = COLORS.ink) => (
+    <div style={{ padding: '12px 14px', background: '#F8F7F2', borderRadius: 8 }}><div style={{ fontSize: 11.5, color: COLORS.slate }}>{l}</div>
+      <div style={{ fontSize: 22, fontWeight: 680, letterSpacing: -0.5, color: c, margin: '2px 0' }}>{v}</div><div style={{ fontSize: 11.5, color: COLORS.slate }}>{sub}</div></div>);
+  return (
+    <>
+      <Card style={{ marginBottom: 20 }}>
+        <h3 style={{ ...h3, marginBottom: 4 }}>How many customers can you contact?</h3>
+        <p style={{ fontSize: 12.5, color: COLORS.slate, margin: '0 0 16px', lineHeight: 1.5 }}>Measured on {num(data.n_test)} past customers the model never saw during training ({num(data.leavers)} of them left). Cuvio ranks them by risk; you contact from the top down.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr', gap: 28, alignItems: 'center' }}>
+          <div>
+            <label style={label}>We can contact the riskiest <strong style={{ color: COLORS.blue }}>{share}%</strong> of customers</label>
+            <input type="range" min={1} max={100} value={share} onChange={e => setShare(+e.target.value)} style={{ width: '100%' }} />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginTop: 14 }}>
+              {stat('Contacted', num(g.contacted), `≈ ${num(data.current_customers * share / 100)} of your current customers`)}
+              {stat('Really left', num(g.leavers_reached), `${pct(g.precision, 1)} of those contacted`, COLORS.high)}
+              {stat('Leavers reached', pct(g.recall, 0), `picking at random: ${pct(Math.min(1, share / 100), 0)}`, COLORS.low)}
+            </div>
+            <p style={{ fontSize: 12, color: COLORS.slate, margin: '12px 0 0', lineHeight: 1.5 }}>Without a model, {pct(base, 0)} of any group you contact would be leavers. At {share}% capacity the ranked list is {(g.precision / base).toFixed(1)}× better than that.</p>
+          </div>
+          <LineChart data={[{ share: 0, recall: 0, random: 0 }, ...data.gain.map(x => ({ ...x, random: x.share }))]} xKey="share" xDomain={[0, 1]} yDomain={[0, 1]} height={230} smooth={false}
+            xFormat={v => pct(v, 0)} yFormat={v => pct(v, 0)} refX={share / 100} refXLabel="your capacity"
+            series={[{ key: 'recall', label: 'Leavers reached with Cuvio', color: COLORS.blue, area: true }, { key: 'random', label: 'Contacting at random', color: '#9AA19A', dashed: true }]} />
+        </div>
+      </Card>
+      {data.monthly_trend.length > 1 && (
+        <Card style={{ marginBottom: 20 }}>
+          <h3 style={{ ...h3, marginBottom: 4 }}>Churn by signup month: what happened vs what the model expected</h3>
+          <p style={{ fontSize: 12.5, color: COLORS.slate, margin: '0 0 12px' }}>Each customer is scored by a model that was trained without them. The closer the two lines, the better the probabilities can be read as real rates.</p>
+          <TrendChart data={data.monthly_trend} xKey="month" yFormat={v => pct(v, 0)}
+            series={[{ key: 'actual', label: 'Actual churn rate', color: COLORS.blue, type: 'area' }, { key: 'predicted', label: 'Mean predicted probability', color: COLORS.high, type: 'line', dashed: true }]} />
+        </Card>
+      )}
+    </>
+  );
+}
 
 export default function ModelPerformancePage() {
   const { data, error, loading } = useApi(() => api.metrics(), []);
@@ -21,6 +66,7 @@ export default function ModelPerformancePage() {
   return (
     <div>
       <PageHeader title="Model quality" subtitle={`${data.dataset} · ${data.n_train} train / ${data.n_test} held-out test · ${data.cv_folds}-fold stratified CV · ${data.generated_at}${data.compare ? '' : ' · production algorithm only (run --compare for the full benchmark)'}`} />
+      <Capacity />
       <Card style={{ padding: 0, overflow: 'hidden', marginBottom: 20 }}>
         <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <h3 style={{ ...h3, margin: 0 }}>Experiment comparison · {e.n_features} features</h3><Tabs options={exps} value={curExp} onChange={setExp} />

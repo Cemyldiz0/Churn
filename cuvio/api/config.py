@@ -9,6 +9,8 @@ from ..core.config import Paths
 from ..core.constants import Env
 from ..core.helpers import EnvHelper
 
+EnvHelper.load_dotenv()          # .env buradaki varsayılanlardan önce okunmalı (oturum parolası, klasörler)
+
 
 @dataclass(frozen=True)
 class ApiConfig:
@@ -21,6 +23,8 @@ class ApiConfig:
     models_dir: Path | None = None            # verilirse modeller buradan okunur (yüklenen veri setleri için)
     dataset_id: str | None = None             # aktif yüklenmiş veri seti; None = gömülü veri seti
     dataset_dir: Path | None = None           # yüklenen veri setinin klasörü (ona özel settings.json burada aranır)
+    auth_user: str = EnvHelper.get(Env.AUTH_USER)
+    auth_password: str | None = os.getenv(Env.AUTH_PASSWORD) or None             # None = oturum kapalı
     cors_origins: tuple[str, ...] = tuple(EnvHelper.get(Env.CORS).split(","))
 
     @property

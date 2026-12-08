@@ -57,6 +57,29 @@ ruff check .                                                # lint
 
 CI (`.github/workflows/ci.yml`) runs the linter, the tests and the frontend build on every push and pull request.
 
+## Sign-in
+
+The app opens on a public home page; the dashboard and every API route except `/api/health` need a session. Set the account in `.env`:
+
+```
+CUVIO_AUTH_USER=admin
+CUVIO_AUTH_PASSWORD=<a long password>
+```
+
+The session is an HttpOnly cookie signed with a key derived from the password, valid for 12 hours; changing the password signs everyone out. Leave `CUVIO_AUTH_PASSWORD` empty to switch sign-in off (local development, tests).
+
+## Put it online for a demo
+
+The quickest way is a tunnel from the machine that runs the app; nothing is deployed and the address disappears when you stop it.
+
+```bash
+cd frontend && npm run build && cd ..            # the API serves frontend/dist itself when it exists
+uvicorn cuvio.api.app:app --port 8000            # UI + API on one port
+cloudflared tunnel --url http://localhost:8000   # prints a public https://….trycloudflare.com address
+```
+
+With Docker, point the tunnel at the UI container instead: `cloudflared tunnel --url http://localhost:8080`. Set `CUVIO_AUTH_PASSWORD` before sharing the address.
+
 ## Configuration
 
 - **Constants** (role names, file names, labels, env variable names) live in `cuvio/core/constants.py`.
@@ -110,7 +133,7 @@ Both are switchable from the Admin page.
 
 ## Known limits
 
-- **No authentication.** The API is meant for local/demo use; put an authenticating proxy in front before exposing it. Uploads are capped by `Settings.max_upload_mb` (50 MB).
+- **One shared account.** Sign-in is a single username and password from `.env`, with no user management or roles. If `CUVIO_AUTH_PASSWORD` is empty the API is open to anyone who can reach it. Uploads are capped by `Settings.max_upload_mb` (50 MB).
 - **Training jobs run in the server process.** Run a single worker; a restart marks a running job as failed and it has to be started again.
 - **Estimated value is not a CLV model.** For datasets without a CLV column, value is a spend quartile, not a prediction of future value.
 - **Retention costs and uplifts are placeholders** to be set by the business team.
