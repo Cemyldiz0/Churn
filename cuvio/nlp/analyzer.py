@@ -137,8 +137,9 @@ class ColumnAnalyzer:
             if res and res["target_column"] in binary:
                 notes.append(f"hedef kolon LLM tarafından seçildi: {res['target_column']}")
                 return res["target_column"], S.LLM
-        raise ValueError("hedef (churn) kolonu otomatik bulunamadı; 'target' parametresiyle belirtin. "
-                         f"İkili kolon adayları: {binary[:15]}")
+        raise ValueError("This file has no churn (left / stayed) column, which is needed to train a model. "
+                         "To get predictions for a customer list, upload it on the 'Score a list' page instead. "
+                         f"If one of these two-valued columns is the churn column, pick it as the target: {binary[:15]}")
 
     # ── kural katmanı ──────────────────────────────────────────────────────
     def _decide(self, p: dict, m: Match | None) -> tuple[Decision, str | None]:

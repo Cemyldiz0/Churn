@@ -19,7 +19,7 @@ pytestmark = pytest.mark.skipif(not TELCO.exists(), reason="IBM Telco dosyası y
 
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
-    cfg = ApiConfig(datasets_dir=tmp_path_factory.mktemp("datasets"))
+    cfg = ApiConfig(datasets_dir=tmp_path_factory.mktemp("datasets"), auth_password=None)
     with TestClient(create_app(cfg)) as c:
         yield c
 

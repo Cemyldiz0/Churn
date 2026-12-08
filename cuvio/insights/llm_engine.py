@@ -107,9 +107,14 @@ class InsightEngine:
             L += [f"## {h[0]}", f"- {'Churn olasılığı' if tr else 'Churn probability'} {p}, {'risk' if tr else 'risk level'} {ctx.get('risk_level')}.",
                   f"## {h[1]}"] + [f"- {d['display']}: {'+' if d['shap'] > 0 else ''}{round(d['shap'] * 100, 1)} {'puan' if tr else 'points'}" for d in ctx.get("shap_top", [])[:3]] + \
                  [f"## {h[2]}", f"- {ctx.get('recommendation', {}).get('action', '')}"]
+        elif scope == "group":
+            L += [f"## {h[0]}", f"- {ctx.get('customers')} {'müşteri' if tr else 'customers'} ({ctx.get('selection')}), "
+                               f"{'ortalama churn riski' if tr else 'average churn risk'} {ctx.get('avg_churn_prob')}.",
+                  f"## {h[1]}"] + [f"- {d['display']}: +{d['avg_shap_points']} {'puan' if tr else 'points'}" for d in ctx.get("common_drivers", [])[:3]] + \
+                 [f"## {h[2]}"] + [f"- {a['segment']} ({a['customers']}): {a['rule_action']}" for a in ctx.get("segments", [])[:4]]
         else:
             s = ctx.get("profile", {})
-            L += [f"## {h[0]}", f"- {s.get('customers')} {'müşteri, churn oranı' if tr else 'customers, churn rate'} {s.get('churn_rate')}.",
+            L += [f"## {h[0]}", f"- {s.get('customers')} {'müşteri, ortalama churn riski' if tr else 'customers, average churn risk'} {s.get('avg_prob')}.",
                   f"## {h[1]}", "- " + ", ".join(d["display"] for d in ctx.get("segment_drivers", [])[:3]),
                   f"## {h[2]}", f"- {ctx.get('action', '')}"]
         why = f" ({self.last_error})" if self.last_error else (" (API anahtarı yok)" if tr else " (no API key)")

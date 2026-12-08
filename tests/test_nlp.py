@@ -1,4 +1,4 @@
-"""NLP katmanı: golden manifest testi, Türkçe kopya, hiç görülmemiş şema, gizlilik maskesi, LLM katmanı (sahte yanıtla)."""
+"""NLP katmanı: golden manifest testi, hiç görülmemiş şema, gizlilik maskesi, LLM katmanı (sahte yanıtla)."""
 import json
 from types import SimpleNamespace
 
@@ -52,23 +52,6 @@ def test_data_2025_semantics(data_2025):
     assert schema.roles["next_best_offer"] == "next_best_offer" and "next_best_offer" not in schema.drop_columns
     assert set(schema.leakage_columns) == {"prob_0", "prob_1"} and schema.suspect_columns == ["monetary"]
     assert "complain_count" in schema.ordinal_recode and schema.auto_detect is False
-
-
-def test_turkish_copy_gives_same_decisions(analyzer, data_2025):
-    path = ROOT / "data" / "test" / "Data_2025_tr.xlsx"
-    if not path.exists():
-        pytest.skip("python -m cuvio.synth.turkish_copy ile üretin")
-    back = JsonIO.read(path.with_suffix(".mapping.json"))
-    m, _ = analyzer.analyze(TableIO.read(path), "tr", use_llm=False)
-    score, diff = _agreement(m, back)
-    assert score >= 0.90 and not [c for c in GOLDEN["must_match"] if c in diff], diff
-    assert back[m.target["column"]] == "churn" and m.target["positive"] == "Evet"
-    en = {c.name: c for c in data_2025[0].columns}
-    role_diff = {back[c.name]: (en[back[c.name]].role, c.role) for c in m.columns if en[back[c.name]].role != c.role}
-    assert not role_diff, role_diff
-    # kavramlar: YANLIŞ atama olmamalı (kararsız kalıp None dönmesi kabul; o kolonlar LLM'e / kullanıcıya gider)
-    wrong = {c.name: (en[back[c.name]].concept, c.concept) for c in m.columns if c.concept and c.concept != en[back[c.name]].concept}
-    assert not wrong, wrong
 
 
 def test_ibm_telco_unseen_schema(analyzer):

@@ -186,7 +186,6 @@ Aynı anda tek bir veri seti "servis edilir". Eğitim bitince veri seti otomatik
 | `data/raw/Data_2025.xlsx` | Özgün veri: 10.000 satır × 39 kolon (dokunulmaz) |
 | `data/synthetic/Data_2025_synthetic_30000.xlsx` | 30.000 sentetik satır + `.quality.json` kalite raporu |
 | `data/external/ibm_telco_churn.csv` | Halka açık IBM Telco: 7.043 gerçek satır, 21 kolon |
-| `data/test/Data_2025_tr.xlsx` | Data_2025'in Türkçe adlı, sırası karışık kopyası (NLP testi) |
 
 **Sentetik veri nasıl üretilir** (`python -m cuvio.synth --input … --target … --rows N`): kolonlar sırayla üretilir; her kolon, önceki kolonlar üzerine kurulan bir karar ağacının yaprağındaki gerçek değerlerden örneklenir (synthpop yöntemi). Birbirinden türeyen kolonlar (ilçe → il, segment → emoji) üretilmez, tablodan türetilir; böylece ilişkiler bozulmaz. Üretilen satırlar gerçek müşteri değildir.
 

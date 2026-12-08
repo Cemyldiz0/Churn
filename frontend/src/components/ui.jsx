@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowRight, ChevronDown, ChevronUp, Loader, TrendingDown, TrendingUp } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ChevronDown, ChevronUp, Loader, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import { api } from '../api';
+import { useModel } from '../ModelContext';
 import { PAGE_GUIDE } from '../constants';
 import { COLORS, card, h1, sub, riskColor } from '../theme';
 
 export const Card = ({ children, style }) => <div style={{ ...card, ...style }}>{children}</div>;
 
 export const PageHeader = ({ title, subtitle, right }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, marginBottom: 22 }}>
     <div><h1 style={h1}>{title}</h1>{subtitle && <p style={sub}>{subtitle}</p>}</div>
     {right}
   </div>
@@ -23,8 +25,8 @@ export const KPICard = ({ icon: Icon, label, value, sub: subText, trend, trendDi
           {trendDir === 'up' ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{trend}
         </span>}
       </div>
-      <p style={{ fontSize: 28, fontWeight: 650, color: COLORS.ink, margin: '8px 0 2px', fontVariantNumeric: 'tabular-nums', letterSpacing: -0.4 }}>{value}</p>
-      {subText && <p style={{ fontSize: 12, color: COLORS.slate, margin: 0 }}>{subText}</p>}
+      <p style={{ fontSize: 30, fontWeight: 680, color: COLORS.ink, margin: '10px 0 4px', fontVariantNumeric: 'tabular-nums', letterSpacing: -0.8, lineHeight: 1.1 }}>{value}</p>
+      {subText && <p style={{ fontSize: 12, color: COLORS.slate, margin: 0, lineHeight: 1.45 }}>{subText}</p>}
     </div>
   );
 };
@@ -71,23 +73,21 @@ export const PriorityBadge = ({ p }) => {
   return <span style={{ padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: c[0], color: c[1] }}>{p}</span>;
 };
 
+/** Half-circle gauge. The number sits inside the arc, on its base line, where the arc is widest; the caption goes below the arc. */
 export const ChurnGauge = ({ value, label = 'Churn probability', level }) => {
-  const p = value * 100;
+  const p = Math.max(0, Math.min(100, value * 100));
   const color = riskColor(level ?? (p >= 60 ? 'High' : p >= 30 ? 'Medium' : 'Low'));
-  const circ = 2 * Math.PI * 70;
-  const offset = circ - (p / 100) * circ * 0.75;
+  const arc = 'M 22 112 A 88 88 0 0 1 198 112';
   return (
-    <div style={{ position: 'relative', width: 200, height: 160, margin: '0 auto' }}>
-      <svg viewBox="0 0 200 160" style={{ width: 200, height: 160 }}>
-        <path d="M 30 140 A 70 70 0 1 1 170 140" fill="none" stroke="#E3E1D9" strokeWidth="14" strokeLinecap="round" />
-        <path d="M 30 140 A 70 70 0 1 1 170 140" fill="none" stroke={color} strokeWidth="14" strokeLinecap="round"
-          strokeDasharray={circ * 0.75} strokeDashoffset={offset} style={{ transition: 'stroke-dashoffset 1s ease' }} />
-      </svg>
-      <div style={{ position: 'absolute', bottom: 20, left: '50%', transform: 'translateX(-50%)', textAlign: 'center' }}>
-        <div style={{ fontSize: 36, fontWeight: 800, color }}>{p.toFixed(1)}%</div>
-        <div style={{ fontSize: 12, color: COLORS.slate, fontWeight: 500 }}>{label}</div>
-      </div>
-    </div>
+    <svg viewBox="0 0 220 146" width="220" height="146" role="img" aria-label={`${label} ${p.toFixed(1)}%`} style={{ display: 'block', margin: '0 auto' }}>
+      <path d={arc} fill="none" stroke="#ECEAE3" strokeWidth="12" strokeLinecap="round" />
+      {p > 0 && <path d={arc} pathLength="100" fill="none" stroke={color} strokeWidth="12" strokeLinecap="round"
+        strokeDasharray={`${p} 100`} style={{ transition: 'stroke-dasharray .8s ease, stroke .3s ease' }} />}
+      <text x="110" y="106" textAnchor="middle" style={{ fontSize: 36, fontWeight: 700, fill: COLORS.ink, letterSpacing: -1, fontVariantNumeric: 'tabular-nums' }}>{p.toFixed(1)}%</text>
+      <text x="22" y="136" textAnchor="middle" style={{ fontSize: 10.5, fill: '#9AA19A' }}>0</text>
+      <text x="110" y="136" textAnchor="middle" style={{ fontSize: 12, fontWeight: 500, fill: COLORS.slate }}>{label}</text>
+      <text x="198" y="136" textAnchor="middle" style={{ fontSize: 10.5, fill: '#9AA19A' }}>100</text>
+    </svg>
   );
 };
 
@@ -131,10 +131,33 @@ export const ErrorBox = ({ error }) => (
 );
 
 export const Tabs = ({ options, value, onChange, colorOf }) => (
-  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+  <div style={{ display: 'inline-flex', gap: 2, flexWrap: 'wrap', padding: 3, background: '#EFEDE6', borderRadius: 9 }}>
     {options.map(o => {
       const active = value === o; const c = colorOf ? colorOf(o) : COLORS.blue;
-      return <button key={o} onClick={() => onChange(o)} style={{ padding: '6px 14px', borderRadius: 6, border: active ? `2px solid ${c}` : `1px solid ${COLORS.border}`, background: active ? `${c}15` : '#fff', fontSize: 12, fontWeight: 600, color: active ? c : COLORS.slate, cursor: 'pointer' }}>{o}</button>;
+      return <button key={o} onClick={() => onChange(o)} aria-pressed={active} style={{ padding: '6px 13px', borderRadius: 7, border: 'none', background: active ? '#fff' : 'transparent', boxShadow: active ? '0 1px 2px rgba(31,36,33,.14)' : 'none', fontSize: 12.5, fontWeight: 600, color: active ? c : COLORS.slate, cursor: 'pointer' }}>{o}</button>;
     })}
   </div>
 );
+
+/** Which customers the action pages are showing: the stayers of the training table, or the list uploaded on "Score a list". */
+export const PopulationBar = ({ goTo }) => {
+  const { health, refresh } = useModel();
+  const [busy, setBusy] = useState(false);
+  const pop = health?.population;
+  if (!pop) return null;
+  const uploaded = pop.source === 'uploaded';
+  const reset = async () => { setBusy(true); try { await api.resetPopulation(); await refresh(); } finally { setBusy(false); } };
+  const link = { border: 'none', background: 'none', padding: 0, color: COLORS.blue, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' };
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 18, padding: '10px 16px', borderRadius: 10, background: uploaded ? '#EEF5F7' : '#FBFAF7', border: `1px solid ${uploaded ? '#C9DEE5' : COLORS.border}`, fontSize: 13, color: '#3A423D' }}>
+      <Users size={16} color={COLORS.blue} style={{ flexShrink: 0 }} />
+      <span style={{ flex: 1, minWidth: 260, lineHeight: 1.5 }}>
+        Showing <strong>{pop.customers.toLocaleString('en-US')} current customers</strong>
+        {uploaded ? <> from <strong>{pop.filename || 'the uploaded list'}</strong> · scored {pop.created_at?.replace('T', ' ').slice(0, 16)}</>
+          : <> from the training table · the {pop.history.churned.toLocaleString('en-US')} customers who already left are not counted</>}
+      </span>
+      {goTo && <button style={link} onClick={() => goTo('batch')}>{uploaded ? 'Upload a newer list' : 'Upload a current list'}</button>}
+      {uploaded && <button style={{ ...link, color: COLORS.slate }} disabled={busy} onClick={reset}>{busy ? 'Switching…' : 'Back to training table'}</button>}
+    </div>
+  );
+};

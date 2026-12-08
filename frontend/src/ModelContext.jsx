@@ -11,6 +11,22 @@ export function ModelProvider({ children }) {
   const [models, setModels] = useState([]);
   const [health, setHealth] = useState(null);
   const [error, setError] = useState(null);
+  const [job, setJobState] = useState(null);            // last list scored on "Score a list": kept while moving between pages
+
+  // The list lives in this browser tab: its id is remembered for the tab's lifetime, so a page reload brings it back.
+  const JOB_KEY = 'cuvio.job';
+  const setJob = useCallback((j) => {
+    setJobState(j);
+    try { j ? sessionStorage.setItem(JOB_KEY, j.job_id) : sessionStorage.removeItem(JOB_KEY); } catch { /* storage unavailable */ }
+  }, []);
+  useEffect(() => {
+    let id = null;
+    try { id = sessionStorage.getItem(JOB_KEY); } catch { /* storage unavailable */ }
+    // no list remembered in this tab: fall back to the list the other pages are currently showing, if any
+    const shown = () => api.health().then(h => h.population?.job_id && api.job(h.population.job_id).then(setJobState)).catch(() => {});
+    if (id) api.job(id).then(setJobState).catch(() => { try { sessionStorage.removeItem(JOB_KEY); } catch { /* ignore */ } return shown(); });
+    else shown();
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -31,7 +47,10 @@ export function ModelProvider({ children }) {
   const modules = health?.modules ?? {};
   const riskBands = health?.risk_bands ?? DEFAULT_RISK_BANDS;
   const segmentColor = (name, fallback = COLORS.slate) => TIER_COLORS[health?.segment_tiers?.[name]] ?? fallback;
-  return <Ctx.Provider value={{ settings, models, active, health, modules, riskBands, segmentColor, error, refresh, update }}>{children}</Ctx.Provider>;
+  // changes whenever the current-customer list changes: pages that show it reload on this key
+  const pop = health?.population;
+  const popKey = pop ? `${pop.source}:${pop.created_at}:${pop.customers}` : '';
+  return <Ctx.Provider value={{ settings, models, active, health, modules, riskBands, segmentColor, popKey, error, refresh, update, job, setJob }}>{children}</Ctx.Provider>;
 }
 
 export const useModel = () => useContext(Ctx);
