@@ -26,8 +26,11 @@ ENV HF_HUB_OFFLINE=1
 COPY scripts/model_bundle.py scripts/model_bundle.py
 COPY model_bundle.json model_bundle.json
 # Repo gizliyse token build secret olarak verilir (imaja yazılmaz):  GH_TOKEN=$(gh auth token) docker compose up --build
+# Build secret verilemeyen ortamlarda (ör. Coolify) aynı token build argümanı olarak da verilebilir; bu durumda imaj geçmişinde görünür.
+ARG GH_TOKEN=""
 RUN --mount=type=secret,id=gh_token,required=false \
-    GH_TOKEN="$(cat /run/secrets/gh_token 2>/dev/null || true)" python scripts/model_bundle.py fetch
+    SECRET="$(cat /run/secrets/gh_token 2>/dev/null || true)"; \
+    GH_TOKEN="${SECRET:-$GH_TOKEN}" python scripts/model_bundle.py fetch
 
 COPY cuvio cuvio
 COPY schemas schemas

@@ -1,0 +1,44 @@
+# Cuvio – Coolify ile yayınlama (Build Pack: Docker Compose).
+#
+# Coolify'da:  Docker Compose Location = /docker-compose.coolify.yml
+#              Domains -> Add domain -> Service: frontend  (port 80, ek port yazmaya gerek yok)
+#
+# Alan adı ve HTTPS Coolify'ın kendi vekilinden gelir; bu yüzden burada "ports:" yoktur ve Caddy bulunmaz.
+# Aşağıdaki ${...} değişkenleri Coolify panelinde "Environment Variables" altında kendiliğinden listelenir:
+#   CUVIO_AUTH_PASSWORD   zorunlu  giriş parolası (boşsa yayın başlamaz)
+#   CUVIO_AUTH_USER       giriş kullanıcı adı (varsayılan admin)
+#   ANTHROPIC_API_KEY     isteğe bağlı: yoksa yapay zekâ özetleri şablon metne düşer
+#   GH_TOKEN              repo gizliyken zorunlu: build sırasında model paketini GitHub Release'ten indirir
+#                         (yalnızca "Contents: read" yetkili bir token yeterlidir)
+
+services:
+  backend:
+    build:
+      context: .
+      args:
+        GH_TOKEN: ${GH_TOKEN:-}
+    # Vekil arkasında gerçek ziyaretçi adresi ve HTTPS bilgisi başlıklardan okunur (giriş kilidi + Secure çerez için).
+    # Tek işçi: eğitim işleri ve aktif veri seti süreç belleğinde tutulur.
+    command: ["uvicorn", "cuvio.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    environment:
+      CUVIO_AUTH_USER: ${CUVIO_AUTH_USER:-admin}
+      CUVIO_AUTH_PASSWORD: ${CUVIO_AUTH_PASSWORD:?}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    expose: ["8000"]
+    volumes:
+      - cuvio-datasets:/app/data/datasets         # yüklenen veri setleri + onlara eğitilen modeller kalıcı
+      - cuvio-runtime:/app/artifacts/runtime      # eşik / aktif model ayarı + skorlanmış dosyalar kalıcı
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    expose: ["80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  cuvio-datasets:
+  cuvio-runtime:
